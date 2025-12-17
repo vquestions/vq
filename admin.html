@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Question Bank Admin</title>
+  <link rel="icon" type="image/png" href="Logo.png">
+  <style>
+    :root {
+      --bg: #0b1222;
+      --panel: #0f172a;
+      --panel-2: #111a2f;
+      --fg: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #2563eb;
+      --border: rgba(255,255,255,0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 10% 20%, #0c162c, #0b1020 45%, #0a0d18 100%);
+      color: var(--fg);
+      min-height: 100vh;
+    }
+    body.locked .admin-app { filter: blur(8px); pointer-events: none; user-select: none; }
+    .topbar {
+      height: 60px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .topbar .brand img { width: 34px; height: 34px; }
+    .pill {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .btn {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(37,99,235,0.35);
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 18px 40px rgba(124,58,237,0.35); }
+    .btn.secondary { background: #1f2937; box-shadow: none; border: 1px solid var(--border); }
+    .btn.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 12px 28px rgba(239,68,68,0.35); }
+    .admin-app { display: flex; flex-direction: column; min-height: calc(100vh - 60px); }
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1.2fr 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    h2, h3, h4, h5 { margin: 8px 0; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; }
+    .list {
+      max-height: calc(100vh - 200px);
+      overflow: auto;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-2);
+    }
+    .list-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .list-item.active { background: rgba(37,99,235,0.15); }
+    .list-item:hover { background: rgba(37,99,235,0.08); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.green { border-color: rgba(34,197,94,0.4); color: #bbf7d0; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    textarea { min-height: 60px; }
+    .asset-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .asset-column {
+      border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 160px;
+      background: #0c162c;
+    }
+    .asset-column h4 { margin-top: 0; display: flex; align-items: center; justify-content: space-between; }
+    .asset-card {
+      background: #0f1e39;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      cursor: grab;
+    }
+    .asset-card img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .drop-slot {
+      position: relative;
+      height: 14px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: 2px dashed transparent;
+      transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease;
+      opacity: 0.65;
+    }
+    .drop-slot.active {
+      border-color: rgba(37,99,235,0.9);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.22), 0 4px 10px rgba(0,0,0,0.35);
+      background: linear-gradient(90deg, rgba(37,99,235,0.22), rgba(37,99,235,0.35), rgba(37,99,235,0.22));
+      opacity: 1;
+    }
+    .orphan-actions {
+      display: inline-flex;
+      gap: 6px;
+      margin-left: auto;
+      align-items: center;
+    }
+    .orphan-rename {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .orphan-rename input {
+      width: 100%;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .asset-card .actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .asset-card .actions .icon-btn {
+      background: #0b1222;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #e5e7eb;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .asset-card .actions .icon-btn:hover {
+      background: rgba(37,99,235,0.18);
+      border-color: rgba(37,99,235,0.45);
+      color: #f8fafc;
+    }
+    .icon-btn {
+      background: #0b1222;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e5e7eb;
+      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+      padding: 0;
+    }
+    .icon-btn:hover {
+      background: rgba(37,99,235,0.16);
+      border-color: rgba(37,99,235,0.35);
+      color: #f8fafc;
+    }
+    .asset-card.drag-over {
+      outline: 2px dashed rgba(37,99,235,0.6);
+      outline-offset: 2px;
+    }
+    #dragDebug {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(15,23,42,0.9);
+      color: #e5e7eb;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      line-height: 1.3;
+      z-index: 200;
+      pointer-events: none;
+      min-width: 180px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      opacity: 0.85;
+    }
+    .drop-hint { font-size: 12px; color: var(--muted); }
+    .orphans { margin-top: 12px; }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .cropper {
+      position: relative;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas { max-width: 100%; display: block; }
+    .selection-rect {
+      position: absolute;
+      border: 2px dashed #22c55e;
+      background: rgba(34,197,94,0.12);
+      pointer-events: none;
+      display: none;
+    }
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .auth-card {
+      background: #0f172a;
+      padding: 26px;
+      border-radius: 12px;
+      width: min(360px, 90vw);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .auth-card h3 { margin-top: 0; text-align: center; }
+    .auth-error { color: #f87171; min-height: 18px; font-size: 13px; text-align: center; }
+    .filters-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .filter-toggle {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0c162c;
+      color: var(--fg);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+    }
+    .filter-toggle.active { background: rgba(37,99,235,0.18); box-shadow: 0 10px 24px rgba(0,0,0,0.25); transform: translateY(-1px); }
+    .filter-drawer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 220ms ease, opacity 200ms ease;
+      opacity: 0;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+    .filter-drawer.open {
+      max-height: 420px;
+      opacity: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .filter-grid select, .filter-grid input {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--fg);
+      padding: 6px 8px;
+      font-size: 12px;
+      min-height: 38px;
+    }
+    .filter-grid label { margin: 0; }
+    .metadata-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 20px;
+    }
+    .metadata-modal.open { display: flex; }
+    .metadata-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      width: min(720px, 95vw);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    }
+    .meta-columns {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .meta-list {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 280px;
+      overflow: auto;
+      background: var(--panel-2);
+    }
+    .meta-item {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .meta-item:last-child { border-bottom: none; }
+    .meta-item.active { background: rgba(37,99,235,0.16); }
+    .meta-item button {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .meta-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .meta-actions input { flex: 1; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body class="locked">
+<div class="auth-overlay" id="authOverlay">
+  <form class="auth-card" id="authForm">
+    <h3>Admin Login</h3>
+    <label>Password</label>
+    <input type="password" id="authPass" placeholder="Admin password" autocomplete="current-password">
+    <div class="auth-error" id="authError"></div>
+    <button class="btn" type="submit" style="width:100%;">Unlock</button>
+  </form>
+</div>
+
+<div class="admin-app">
+  <div class="topbar">
+    <div class="brand">
+      <img src="Logo.png" alt="Logo">
+      <span>Question Bank Admin</span>
+    </div>
+    <span class="pill" id="statusText">Draft: loading…</span>
+    <div style="margin-left:auto; display:flex; gap:8px;">
+      <button class="btn secondary" id="saveDraftBtn">Save Draft</button>
+      <button class="btn secondary" id="previewDraftBtn">Preview Draft</button>
+      <button class="btn" id="publishBtn">Publish</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="panel">
+      <div class="section-title">
+        <h3>Questions</h3>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn secondary" id="manageMetadataBtn" style="padding:6px 10px;">Metadata</button>
+          <button class="btn secondary" id="addQuestionBtn" style="padding:6px 10px;">+ New</button>
+        </div>
+      </div>
+      <div class="filters-row">
+        <input id="questionSearch" placeholder="Search by label/topic/year…" />
+        <button class="filter-toggle" id="toggleFilters" title="Filters">⚙️</button>
+      </div>
+      <div class="filter-drawer" id="filterDrawer">
+        <div class="filter-grid">
+          <div>
+            <label>Subject</label>
+            <select id="filterSubject" multiple></select>
+          </div>
+          <div>
+            <label>Topic</label>
+            <select id="filterTopic" multiple></select>
+          </div>
+          <div>
+            <label>Paper</label>
+            <select id="filterPaper" multiple></select>
+          </div>
+          <div>
+            <label>Year</label>
+            <select id="filterYear" multiple></select>
+          </div>
+          <div>
+            <label>Season</label>
+            <select id="filterSeason" multiple></select>
+          </div>
+          <div>
+            <label>Zone</label>
+            <select id="filterZone" multiple></select>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:6px;">
+            <button class="btn secondary" id="clearFiltersBtn" type="button" style="width:100%;">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="list" id="questionList"></div>
+      <div class="orphans">
+        <div class="section-title">
+          <h4>Orphan Assets</h4>
+          <span class="badge" id="orphanCount">0</span>
+        </div>
+        <div class="list" id="orphanList"></div>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <div class="section-title">
+        <h3>Question Editor</h3>
+        <button class="btn secondary" id="deleteQuestionBtn">Delete</button>
+      </div>
+      <div class="field-grid">
+        <div>
+          <label>ID / Base</label>
+          <input id="qId" />
+        </div>
+        <div>
+          <label>Label</label>
+          <input id="qLabel" />
+        </div>
+        <div>
+          <label>Subject</label>
+          <select id="qSubject"></select>
+        </div>
+        <div>
+          <label>Topic</label>
+          <select id="qTopic"></select>
+        </div>
+        <div>
+          <label>Paper</label>
+          <select id="qPaper"></select>
+        </div>
+        <div>
+          <label>Year</label>
+          <select id="qYear"></select>
+        </div>
+        <div>
+          <label>Season</label>
+          <select id="qSeason"></select>
+        </div>
+        <div>
+          <label>Zone</label>
+          <select id="qZone"></select>
+        </div>
+      </div>
+
+      <div class="asset-columns">
+        <div class="asset-column" data-type="question" id="questionAssetsCol">
+          <h4>Question Assets <span class="badge green" id="qaCount">0</span></h4>
+          <div class="drop-hint">Drag assets here</div>
+          <div id="questionAssets"></div>
+        </div>
+        <div class="asset-column" data-type="answer" id="answerAssetsCol">
+          <h4>Answer Assets <span class="badge green" id="aaCount">0</span></h4>
+          <div class="drop-hint">Drag assets here</div>
+          <div id="answerAssets"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h3>PDF Cropper</h3>
+        <span class="badge" id="pdfStatus">Idle</span>
+      </div>
+      <div class="field-grid">
+        <div>
+          <label>Upload PDF</label>
+          <input type="file" id="pdfFile" accept="application/pdf" />
+        </div>
+        <div>
+          <label>Asset Type</label>
+          <select id="cropType">
+            <option value="question">Question</option>
+            <option value="answer">Answer</option>
+          </select>
+        </div>
+        <div>
+          <label>Attach to current question</label>
+          <select id="attachMode">
+            <option value="attach">Attach</option>
+            <option value="orphan">Leave orphan</option>
+          </select>
+        </div>
+        <div>
+          <label>Page</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn secondary" id="prevPage" type="button" style="padding:6px 10px;">Prev</button>
+            <input type="number" id="pageInput" value="1" min="1" style="width:80px;">
+            <button class="btn secondary" id="nextPage" type="button" style="padding:6px 10px;">Next</button>
+          </div>
+        </div>
+      </div>
+      <div class="cropper" style="margin-top:12px;">
+        <canvas id="pdfCanvas"></canvas>
+        <div class="selection-rect" id="selection"></div>
+      </div>
+      <div class="status-bar">
+        <span id="cropInfo">Draw to crop</span>
+        <span id="currentPdfLabel"></span>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn secondary" id="clearSelection" type="button">Clear Selection</button>
+        <button class="btn" id="saveCrop" type="button">Save Crop</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="metadata-modal" id="metadataModal">
+  <div class="metadata-card">
+    <div class="section-title">
+      <h3>Manage Metadata</h3>
+      <button class="btn secondary" id="closeMetadataBtn" type="button">Close</button>
+    </div>
+    <p style="color:var(--muted); font-size:13px; margin:6px 0 10px;">Add / rename / delete subjects and topics. Renaming updates linked questions immediately.</p>
+    <div class="meta-columns">
+      <div>
+        <div class="section-title">
+          <h4>Subjects</h4>
+        </div>
+        <div class="meta-list" id="metaSubjectList"></div>
+        <div class="meta-actions">
+          <input id="newSubjectInput" placeholder="New subject…" />
+          <button class="btn secondary" id="addSubjectBtn" type="button">Add</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">
+          <h4>Topics</h4>
+          <span class="badge" id="metaTopicLabel">—</span>
+        </div>
+        <div class="meta-list" id="metaTopicList"></div>
+        <div class="meta-actions">
+          <input id="newTopicInput" placeholder="New topic…" />
+          <button class="btn secondary" id="addTopicBtn" type="button">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const authOverlay = document.getElementById("authOverlay");
+  const authForm = document.getElementById("authForm");
+  const authPass = document.getElementById("authPass");
+  const authError = document.getElementById("authError");
+
+  const questionListEl = document.getElementById("questionList");
+  const orphanListEl = document.getElementById("orphanList");
+  const statusText = document.getElementById("statusText");
+
+  const questionInputs = {
+    id: document.getElementById("qId"),
+    label: document.getElementById("qLabel"),
+    subject: document.getElementById("qSubject"),
+    topic: document.getElementById("qTopic"),
+    paper: document.getElementById("qPaper"),
+    year: document.getElementById("qYear"),
+    season: document.getElementById("qSeason"),
+    zone: document.getElementById("qZone")
+  };
+  const qaContainer = document.getElementById("questionAssets");
+  const aaContainer = document.getElementById("answerAssets");
+  const qaCount = document.getElementById("qaCount");
+  const aaCount = document.getElementById("aaCount");
+  const pdfCanvas = document.getElementById("pdfCanvas");
+  const selection = document.getElementById("selection");
+  const cropInfo = document.getElementById("cropInfo");
+  const pdfStatus = document.getElementById("pdfStatus");
+  const currentPdfLabel = document.getElementById("currentPdfLabel");
+  const pageInput = document.getElementById("pageInput");
+  const PDF_RENDER_SCALE = Math.min(4, Math.max(3, window.devicePixelRatio * 2));
+  const PDF_CROP_SCALE = 6; // high-res render used only for saved crops
+  const SUBJECT_CONFIG = {
+    "Physics": { subject: "Physics", syllabus: "" },
+    "Physics (First Assessment 2025)": { subject: "Physics", syllabus: "New 2025" },
+    "Math AA": { subject: "Math AA", syllabus: "" },
+    "Economics": { subject: "Economics", syllabus: "" }
+  };
+  const filterDrawer = document.getElementById("filterDrawer");
+  const filterToggle = document.getElementById("toggleFilters");
+  const filterInputs = {
+    subject: document.getElementById("filterSubject"),
+    topic: document.getElementById("filterTopic"),
+    paper: document.getElementById("filterPaper"),
+    year: document.getElementById("filterYear"),
+    season: document.getElementById("filterSeason"),
+    zone: document.getElementById("filterZone")
+  };
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const metadataModal = document.getElementById("metadataModal");
+  const metaSubjectList = document.getElementById("metaSubjectList");
+  const metaTopicList = document.getElementById("metaTopicList");
+  const metaTopicLabel = document.getElementById("metaTopicLabel");
+  const newSubjectInput = document.getElementById("newSubjectInput");
+  const newTopicInput = document.getElementById("newTopicInput");
+  const addSubjectBtn = document.getElementById("addSubjectBtn");
+  const addTopicBtn = document.getElementById("addTopicBtn");
+  const manageMetadataBtn = document.getElementById("manageMetadataBtn");
+  const closeMetadataBtn = document.getElementById("closeMetadataBtn");
+
+  let draftData = { questions: [], assets: [], metadata: {} };
+  let selectedQuestionKey = null;
+  let selectedQuestionRef = null;
+  let selectedAssetId = null;
+  let pdfDoc = null;
+  let pdfPageNum = 1;
+  let currentPdfUpload = null;
+  let selectionStart = null;
+  let selectionBox = null;
+  let selectionBoxCanvas = null;
+  let selectedMetaSubject = null;
+  let currentSubject = "Physics";
+  let draggingAssetId = null;
+  let draggingFromType = null;
+  let dragOverIndex = null;
+  let dragOverType = null;
+  let saveDraftTimer = null;
+  const activeFilters = {
+    subject: new Set(),
+    topic: new Set(),
+    paper: new Set(),
+    year: new Set(),
+    season: new Set(),
+    zone: new Set()
+  };
+
+  function clearActiveSlots() {
+    document.querySelectorAll(".drop-slot.active").forEach(el => el.classList.remove("active"));
+  }
+
+  const questionKeyMap = new WeakMap();
+  function getQuestionKey(q) {
+    if (!q) return null;
+    if (!questionKeyMap.has(q)) {
+      const rand = Math.random().toString(36).slice(2, 8);
+      questionKeyMap.set(q, `qk_${q.id || "new"}_${rand}`);
+    }
+    return questionKeyMap.get(q);
+  }
+
+  function setActiveSlot(type, index) {
+    clearActiveSlots();
+    const slot = document.querySelector(`.drop-slot[data-type="${type}"][data-index="${index}"]`);
+    if (slot) {
+      slot.classList.add("active");
+      dragOverIndex = index;
+      dragOverType = type;
+    }
+    return slot;
+  }
+
+  function nearestSlotFromPointer(container, type, clientY) {
+    const slots = Array.from(container.querySelectorAll(`.drop-slot[data-type="${type}"]`));
+    if (!slots.length) return null;
+    let best = slots[0];
+    let bestDist = Infinity;
+    slots.forEach(sl => {
+      const rect = sl.getBoundingClientRect();
+      const center = rect.top + rect.height / 2;
+      const dist = Math.abs(clientY - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = sl;
+      }
+    });
+    return { slot: best, index: Number(best.dataset.index) };
+  }
+
+  function parsedBaseId(rec) {
+    if (rec.baseId) return String(rec.baseId);
+    if (rec.id) return String(rec.id);
+    if (rec.file) return rec.file.split(".")[0];
+    if (rec.path) return rec.path.split("/").pop().split(".")[0];
+    return "q_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function convertLegacy(data) {
+    if (!Array.isArray(data)) return data;
+    const assets = [];
+    const qMap = new Map();
+    let counter = 0;
+    for (const rec of data) {
+      const baseId = parsedBaseId(rec);
+      const qKey = [rec.subject || "Physics", rec.syllabus || "", rec.year || "", rec.paper || "", rec.topic || "", rec.season || "", rec.zone || "", baseId].join("|");
+      if (!qMap.has(qKey)) {
+        qMap.set(qKey, {
+          id: baseId,
+          label: rec.baseId || baseId,
+          subject: rec.subject || "Physics",
+          syllabus: rec.syllabus || "",
+          topic: rec.topic || "",
+          paper: rec.paper || "",
+          year: rec.year || "",
+          season: rec.season || "",
+          zone: rec.zone || "",
+          marks: null,
+          text: rec.text || "",
+          assetsQuestion: [],
+          assetsAnswer: []
+        });
+      }
+      const assetId = rec.id || `${baseId}_${rec.isAnswer ? "a" : "q"}_${counter++}`;
+      assets.push({
+        id: assetId,
+        type: rec.isAnswer ? "answer" : "question",
+        path: rec.path,
+        file: rec.file,
+        text: rec.text || "",
+        sourcePdfId: null,
+        page: null,
+        bbox: null,
+        order: counter
+      });
+      const q = qMap.get(qKey);
+      if (rec.isAnswer) q.assetsAnswer.push(assetId);
+      else q.assetsQuestion.push(assetId);
+    }
+    return { questions: Array.from(qMap.values()), assets, metadata: {} };
+  }
+
+  function normalizeData(data) {
+    if (!data) return { questions: [], assets: [], metadata: {} };
+    if (Array.isArray(data)) return convertLegacy(data);
+    if (data.questions && data.assets) return data;
+    return { questions: [], assets: [], metadata: {} };
+  }
+
+  function ensureMetadataDefaults() {
+    if (!draftData.metadata || typeof draftData.metadata !== "object") draftData.metadata = {};
+    if (!Array.isArray(draftData.metadata.subjects)) draftData.metadata.subjects = [];
+    if (!draftData.metadata.topicsBySubject || typeof draftData.metadata.topicsBySubject !== "object") {
+      draftData.metadata.topicsBySubject = {};
+    }
+  }
+
+  function derivedSubjects() {
+    ensureMetadataDefaults();
+    const set = new Set(Object.keys(SUBJECT_CONFIG));
+    (draftData.metadata.subjects || []).forEach(s => set.add(s));
+    (draftData.questions || []).forEach(q => { if (q.subject) set.add(q.subject); });
+    return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }
+
+  function subjectMatchesLabel(q, label) {
+    const cfg = SUBJECT_CONFIG[label];
+    if (!cfg) {
+      return (q.subject || "").toLowerCase() === (label || "").toLowerCase();
+    }
+    const subj = (q.subject || "").toLowerCase();
+    const syl = (q.syllabus || "").toLowerCase();
+    const yearNum = Number(q.year);
+    const isNewYear = !Number.isNaN(yearNum) && yearNum >= 2025;
+    const isLabelNew = subj.includes("first assessment") || subj.includes("2025");
+    const isSyllabusNew = syl.includes("new") || syl.includes("2025");
+    const isNew = isNewYear || isLabelNew || isSyllabusNew;
+
+    const targetSubj = (cfg.subject || "").toLowerCase();
+    const targetSyl = (cfg.syllabus || "").toLowerCase();
+    if (targetSyl) {
+      // Physics (First Assessment 2025)
+      return subj.includes(targetSubj) && isNew;
+    }
+    // Classic subjects: exclude new Physics years/syllabi
+    return subj.includes(targetSubj) && !isNew;
+  }
+
+  function setDebug(msg) {
+    const box = document.getElementById("dragDebug");
+    if (box) box.textContent = msg;
+  }
+
+  function removeAssetEverywhere(assetId) {
+    draftData.questions.forEach(q => {
+      q.assetsQuestion = (q.assetsQuestion || []).filter(id => id !== assetId);
+      q.assetsAnswer = (q.assetsAnswer || []).filter(id => id !== assetId);
+    });
+    draftData.assets = draftData.assets.filter(a => a.id !== assetId);
+  }
+
+
+
+
+  function saveDraftDebounced(delay = 500) {
+    if (saveDraftTimer) clearTimeout(saveDraftTimer);
+    saveDraftTimer = setTimeout(() => {
+      saveDraftTimer = null;
+      saveDraft();
+    }, delay);
+  }
+  function derivedTopics(subjectLabels) {
+    ensureMetadataDefaults();
+    const set = new Set();
+    const labels = Array.isArray(subjectLabels) ? subjectLabels.filter(Boolean) : subjectLabels ? [subjectLabels] : [];
+    const expandedLabels = new Set(labels);
+    labels.forEach(lbl => {
+      const cfg = SUBJECT_CONFIG[lbl];
+      if (cfg?.subject) expandedLabels.add(cfg.subject);
+    });
+    const labelList = Array.from(expandedLabels);
+    const match = labelList.length ? (q) => labelList.some(lbl => subjectMatchesLabel(q, lbl)) : () => true;
+    if (labelList.length) {
+      labelList.forEach(lbl => {
+        const metaList = draftData.metadata.topicsBySubject?.[lbl] || [];
+        metaList.forEach(t => set.add(t));
+      });
+      // If no matches found for the given labels, fall back to all metadata topics
+      if (!set.size) {
+        Object.values(draftData.metadata.topicsBySubject || {}).forEach(list => list.forEach(t => set.add(t)));
+      }
+    } else {
+      Object.values(draftData.metadata.topicsBySubject || {}).forEach(list => list.forEach(t => set.add(t)));
+    }
+    (draftData.questions || []).forEach(q => {
+      if (match(q) && q.topic) set.add(q.topic);
+    });
+    const sortTopics = (list) => {
+      return [...list].sort((a, b) => {
+        const parseNum = (t) => {
+          const m = (t || "").match(/ch\s*([0-9]+)/i);
+          return m ? Number(m[1]) : null;
+        };
+        const na = parseNum(a);
+        const nb = parseNum(b);
+        if (na !== null && nb !== null && na !== nb) return na - nb;
+        return (a || "").localeCompare(b || "", undefined, { numeric: true });
+      });
+    };
+    return sortTopics(Array.from(set));
+  }
+
+  function refreshDatalists(subjectForTopics) {
+    const current = {
+      subject: questionInputs.subject.value,
+      topic: questionInputs.topic.value,
+      paper: questionInputs.paper.value,
+      year: questionInputs.year.value,
+      season: questionInputs.season.value,
+      zone: questionInputs.zone.value
+    };
+    const populateSelect = (el, values, currentVal, numeric = false) => {
+      if (!el) return;
+      const uniq = Array.from(new Set(values.filter(v => v !== undefined && v !== null && v !== "")));
+      if (currentVal && !uniq.includes(currentVal)) uniq.push(currentVal);
+      uniq.sort((a, b) => numeric ? Number(a) - Number(b) : String(a).localeCompare(String(b), undefined, { numeric: true }));
+      el.innerHTML = "";
+      const blank = document.createElement("option");
+      blank.value = "";
+      blank.textContent = "—";
+      el.appendChild(blank);
+      uniq.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        el.appendChild(opt);
+      });
+      el.value = currentVal || "";
+    };
+    const subjects = derivedSubjects();
+    populateSelect(questionInputs.subject, subjects, current.subject, false);
+    const topicSubjects = subjectForTopics
+      ? Array.isArray(subjectForTopics) ? subjectForTopics : [subjectForTopics]
+      : questionInputs.subject.value
+        ? [questionInputs.subject.value]
+        : [];
+    const topics = derivedTopics(topicSubjects);
+    populateSelect(questionInputs.topic, topics, current.topic, false);
+    const collectField = (key) => {
+      const set = new Set();
+      (draftData.questions || []).forEach(q => { if (q[key]) set.add(q[key]); });
+      return Array.from(set);
+    };
+    populateSelect(questionInputs.paper, collectField("paper"), current.paper, false);
+    populateSelect(questionInputs.year, collectField("year"), current.year, true);
+    populateSelect(questionInputs.season, collectField("season"), current.season, false);
+    populateSelect(questionInputs.zone, collectField("zone"), current.zone, false);
+  }
+
+  function populateSelect(select, values) {
+    if (!select) return;
+    const selected = new Set(Array.from(select.selectedOptions).map(o => o.value));
+    select.innerHTML = "";
+    values.forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v || "—";
+      if (selected.has(v)) opt.selected = true;
+      select.appendChild(opt);
+    });
+  }
+
+  function refreshFilterOptions() {
+    const subjects = derivedSubjects();
+    if (filterInputs.subject && !filterInputs.subject.value) {
+      filterInputs.subject.value = currentSubject;
+    }
+    const selectedSubjects = filterInputs.subject?.value ? [filterInputs.subject.value] : [];
+    const topics = derivedTopics(selectedSubjects);
+    const subset = draftData.questions.filter(q => {
+      if (selectedSubjects.length) return selectedSubjects.some(lbl => subjectMatchesLabel(q, lbl));
+      return true;
+    });
+    const papers = Array.from(new Set(subset.map(q => q.paper).filter(Boolean))).sort();
+    const years = Array.from(new Set(subset.map(q => q.year).filter(Boolean))).sort((a, b) => a - b);
+    const seasons = Array.from(new Set(subset.map(q => q.season).filter(Boolean))).sort();
+    const zones = Array.from(new Set(subset.map(q => q.zone).filter(Boolean))).sort();
+
+    populateSelect(filterInputs.subject, subjects);
+    if (filterInputs.subject && selectedSubjects.length) {
+      filterInputs.subject.value = selectedSubjects[0];
+    }
+    populateSelect(filterInputs.topic, topics);
+    populateSelect(filterInputs.paper, papers);
+    populateSelect(filterInputs.year, years);
+    populateSelect(filterInputs.season, seasons);
+    populateSelect(filterInputs.zone, zones);
+  }
+
+  async function ensureAuth() {
+    const res = await fetch("/api/status");
+    const js = await res.json();
+    if (js.authenticated) {
+      authOverlay.style.display = "none";
+      document.body.classList.remove("locked");
+      return true;
+    }
+    return false;
+  }
+
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authError.textContent = "";
+    const password = authPass.value;
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+    if (res.ok) {
+      authOverlay.style.display = "none";
+      document.body.classList.remove("locked");
+      loadDraft();
+    } else {
+      const js = await res.json().catch(() => ({}));
+      authError.textContent = js.error || "Login failed";
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await fetch("/api/logout", { method: "POST" });
+    location.reload();
+  });
+
+  async function loadDraft() {
+    statusText.textContent = "Loading draft…";
+    const res = await fetch("/api/draft");
+    const data = await res.json();
+    draftData = normalizeData(data);
+    ensureMetadataDefaults();
+    selectedMetaSubject = derivedSubjects()[0] || null;
+    refreshDatalists(selectedMetaSubject);
+    refreshFilterOptions();
+    renderQuestions();
+    if (draftData.questions.length) selectQuestion(draftData.questions[0]);
+    updateStatus("Draft loaded");
+  }
+
+  function updateStatus(msg) { statusText.textContent = msg; }
+
+  function syncFiltersFromUI() {
+    Object.entries(filterInputs).forEach(([key, el]) => {
+      activeFilters[key].clear();
+      if (!el) return;
+      if (key === "subject") {
+        if (el.value) {
+          activeFilters[key].add(el.value);
+          currentSubject = el.value;
+        }
+      } else {
+        Array.from(el.selectedOptions || []).forEach(opt => activeFilters[key].add(opt.value));
+      }
+    });
+    // keep topics constrained to selected subjects
+    if (activeFilters.subject.size) {
+      const allowedTopics = new Set(derivedTopics(Array.from(activeFilters.subject)));
+      activeFilters.topic.forEach(t => { if (!allowedTopics.has(t)) activeFilters.topic.delete(t); });
+    }
+  }
+
+  function matchesActiveFilters(q, qSearch) {
+    const text = (qSearch || "").trim().toLowerCase();
+    const matchText = !text
+      || (q.label || "").toLowerCase().includes(text)
+      || (q.topic || "").toLowerCase().includes(text)
+      || (q.subject || "").toLowerCase().includes(text);
+    if (!matchText) return false;
+    if (activeFilters.subject.size) {
+      const ok = Array.from(activeFilters.subject).some(lbl => subjectMatchesLabel(q, lbl));
+      if (!ok) return false;
+    }
+    if (activeFilters.topic.size && !activeFilters.topic.has(q.topic || "")) return false;
+    if (activeFilters.paper.size && !activeFilters.paper.has(q.paper || "")) return false;
+    if (activeFilters.year.size && !activeFilters.year.has(String(q.year || ""))) return false;
+    if (activeFilters.season.size && !activeFilters.season.has(q.season || "")) return false;
+    if (activeFilters.zone.size && !activeFilters.zone.has(q.zone || "")) return false;
+    return true;
+  }
+
+  function renderQuestions() {
+    syncFiltersFromUI();
+    const qSearch = document.getElementById("questionSearch").value.toLowerCase();
+    questionListEl.innerHTML = "";
+    draftData.questions
+      .filter(q => matchesActiveFilters(q, qSearch))
+      .sort((a,b) => (a.label || a.id).localeCompare(b.label || b.id))
+      .forEach(q => {
+        const qKey = getQuestionKey(q);
+        const div = document.createElement("div");
+        div.className = "list-item" + (qKey === selectedQuestionKey ? " active" : "");
+        div.dataset.key = qKey;
+        div.innerHTML = `<div>
+            <div><strong>${q.label || q.id}</strong></div>
+            <div style="color:var(--muted); font-size:12px;">${q.subject || ""} • ${q.paper || ""} • ${q.year || ""} • ${q.topic || ""}</div>
+          </div>`;
+        div.addEventListener("click", () => selectQuestion(qKey));
+        questionListEl.appendChild(div);
+      });
+    renderOrphans();
+  }
+
+  function renderOrphans() {
+    orphanListEl.innerHTML = "";
+    const used = new Set();
+    draftData.questions.forEach(q => {
+      (q.assetsQuestion || []).forEach(id => used.add(id));
+      (q.assetsAnswer || []).forEach(id => used.add(id));
+    });
+    const orphans = draftData.assets.filter(a => !used.has(a.id));
+    document.getElementById("orphanCount").textContent = orphans.length;
+    orphans.forEach(asset => {
+      const div = document.createElement("div");
+      div.className = "list-item";
+      div.draggable = true;
+      div.dataset.assetId = asset.id;
+      const dot = document.createElement("div");
+      dot.style.width = "10px";
+      dot.style.height = "10px";
+      dot.style.borderRadius = "50%";
+      dot.style.background = asset.type === "answer" ? "#fb7185" : "#22c55e";
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "orphan-rename";
+      const nameSpan = document.createElement("div");
+      nameSpan.textContent = asset.file || asset.id;
+      nameSpan.style.whiteSpace = "nowrap";
+      nameSpan.style.overflow = "hidden";
+      nameSpan.style.textOverflow = "ellipsis";
+      const nameInput = document.createElement("input");
+      nameInput.value = asset.file || asset.id;
+      nameInput.style.display = "none";
+      nameWrap.appendChild(nameSpan);
+      nameWrap.appendChild(nameInput);
+      const typeSub = document.createElement("div");
+      typeSub.textContent = asset.type;
+      typeSub.style.color = "var(--muted)";
+      typeSub.style.fontSize = "12px";
+      typeSub.style.marginTop = "2px";
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      info.appendChild(nameWrap);
+      info.appendChild(typeSub);
+      const actions = document.createElement("div");
+      actions.className = "orphan-actions";
+      const editBtn = document.createElement("button");
+      editBtn.className = "icon-btn";
+      editBtn.textContent = "✎";
+      editBtn.title = "Rename";
+      editBtn.draggable = false;
+      const delBtn = document.createElement("button");
+      delBtn.className = "icon-btn";
+      delBtn.textContent = "✕";
+      delBtn.title = "Delete";
+      delBtn.draggable = false;
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      div.appendChild(dot);
+      div.appendChild(info);
+      div.appendChild(actions);
+
+      const setEditing = (on) => {
+        if (on) {
+          nameSpan.style.display = "none";
+          nameInput.style.display = "inline-flex";
+          nameInput.focus();
+          nameInput.select();
+          div.draggable = false;
+        } else {
+          nameSpan.style.display = "";
+          nameInput.style.display = "none";
+          div.draggable = true;
+        }
+      };
+      const commitRename = () => {
+        const val = (nameInput.value || "").trim();
+        if (!val) { setEditing(false); nameInput.value = asset.file || asset.id; return; }
+        asset.file = val;
+        nameSpan.textContent = val;
+        setEditing(false);
+        saveDraftDebounced();
+      };
+
+      div.addEventListener("dragstart", (e)=> {
+        draggingAssetId = asset.id;
+        draggingFromType = asset.type;
+        dragOverIndex = null;
+        dragOverType = null;
+        e.dataTransfer.setData("text/plain", asset.id);
+        e.dataTransfer.effectAllowed = "move";
+        setDebug(`dragStart orphan id=${asset.id} type=${asset.type}`);
+      });
+      div.addEventListener("dragend", () => {
+        draggingAssetId = null;
+        draggingFromType = null;
+        dragOverIndex = null;
+        dragOverType = null;
+        document.querySelectorAll(".drop-slot.active").forEach(el => el.classList.remove("active"));
+        setDebug("idle");
+      });
+      [editBtn, delBtn, nameInput].forEach(el => {
+        el.addEventListener("mousedown", (e) => e.stopPropagation());
+      });
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setEditing(true);
+      });
+      nameSpan.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        setEditing(true);
+      });
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { commitRename(); }
+        if (e.key === "Escape") { setEditing(false); nameInput.value = asset.file || asset.id; }
+      });
+      nameInput.addEventListener("blur", commitRename);
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        removeAssetEverywhere(asset.id);
+        renderOrphans();
+        if (selectedQuestionRef) {
+          renderQuestionAssets(selectedQuestionRef);
+        }
+        saveDraftDebounced();
+      });
+      orphanListEl.appendChild(div);
+    });
+  }
+
+  function propagateSubjectRename(oldName, newName) {
+    draftData.questions.forEach(q => {
+      if ((q.subject || "") === oldName) q.subject = newName;
+    });
+    if (draftData.metadata.topicsBySubject[oldName]) {
+      const existing = draftData.metadata.topicsBySubject[newName] || [];
+      const merged = Array.from(new Set([...existing, ...draftData.metadata.topicsBySubject[oldName]]));
+      draftData.metadata.topicsBySubject[newName] = merged;
+      delete draftData.metadata.topicsBySubject[oldName];
+    }
+  }
+
+  function renderMetadataLists() {
+    ensureMetadataDefaults();
+    const subjects = derivedSubjects();
+    if (!selectedMetaSubject || !subjects.includes(selectedMetaSubject)) {
+      selectedMetaSubject = subjects[0] || null;
+    }
+    metaSubjectList.innerHTML = "";
+    subjects.forEach(sub => {
+      const item = document.createElement("div");
+      item.className = "meta-item" + (sub === selectedMetaSubject ? " active" : "");
+      item.innerHTML = `<div style="flex:1;">${sub}</div>`;
+      const renameBtn = document.createElement("button");
+      renameBtn.textContent = "Rename";
+      renameBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const newName = prompt("Rename subject", sub);
+        if (!newName || newName === sub) return;
+        draftData.metadata.subjects = subjects.filter(s => s !== sub).concat(newName);
+        propagateSubjectRename(sub, newName);
+        selectedMetaSubject = newName;
+        refreshDatalists(newName);
+        refreshFilterOptions();
+        renderQuestions();
+        renderMetadataLists();
+      });
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete";
+      deleteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!confirm(`Delete subject "${sub}"? Linked questions will be cleared.`)) return;
+        draftData.metadata.subjects = draftData.metadata.subjects.filter(s => s !== sub);
+        if (draftData.metadata.topicsBySubject[sub]) delete draftData.metadata.topicsBySubject[sub];
+        draftData.questions.forEach(q => { if ((q.subject || "") === sub) q.subject = ""; });
+        selectedMetaSubject = draftData.metadata.subjects[0] || subjects.find(s => s !== sub) || null;
+        refreshDatalists(selectedMetaSubject);
+        refreshFilterOptions();
+        renderQuestions();
+        renderMetadataLists();
+      });
+      item.appendChild(renameBtn);
+      item.appendChild(deleteBtn);
+      item.addEventListener("click", () => {
+        selectedMetaSubject = sub;
+        renderMetadataLists();
+      });
+      metaSubjectList.appendChild(item);
+    });
+
+    metaTopicLabel.textContent = selectedMetaSubject || "—";
+    metaTopicList.innerHTML = "";
+    const topics = selectedMetaSubject ? derivedTopics(selectedMetaSubject) : [];
+    topics.forEach(topic => {
+      const item = document.createElement("div");
+      item.className = "meta-item";
+      item.innerHTML = `<div style="flex:1;">${topic}</div>`;
+      const renameBtn = document.createElement("button");
+      renameBtn.textContent = "Rename";
+      renameBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const newName = prompt("Rename topic", topic);
+        if (!newName || newName === topic || !selectedMetaSubject) return;
+        const list = draftData.metadata.topicsBySubject[selectedMetaSubject] || [];
+        draftData.metadata.topicsBySubject[selectedMetaSubject] = Array.from(new Set(list.map(t => t === topic ? newName : t)));
+        draftData.questions.forEach(q => {
+          if ((q.subject || "") === selectedMetaSubject && (q.topic || "") === topic) q.topic = newName;
+        });
+        refreshDatalists(selectedMetaSubject);
+        refreshFilterOptions();
+        renderQuestions();
+        renderMetadataLists();
+      });
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete";
+      deleteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!selectedMetaSubject) return;
+        if (!confirm(`Delete topic "${topic}" from ${selectedMetaSubject}?`)) return;
+        draftData.metadata.topicsBySubject[selectedMetaSubject] =
+          (draftData.metadata.topicsBySubject[selectedMetaSubject] || []).filter(t => t !== topic);
+        draftData.questions.forEach(q => {
+          if ((q.subject || "") === selectedMetaSubject && (q.topic || "") === topic) q.topic = "";
+        });
+        refreshDatalists(selectedMetaSubject);
+        refreshFilterOptions();
+        renderQuestions();
+        renderMetadataLists();
+      });
+      item.appendChild(renameBtn);
+      item.appendChild(deleteBtn);
+      metaTopicList.appendChild(item);
+    });
+  }
+
+  function fillQuestionForm(q) {
+    questionInputs.id.value = q?.id || "";
+    questionInputs.label.value = q?.label || "";
+    questionInputs.subject.value = q?.subject || "";
+    questionInputs.topic.value = q?.topic || "";
+    questionInputs.paper.value = q?.paper || "";
+    questionInputs.year.value = q?.year || "";
+    questionInputs.season.value = q?.season || "";
+    questionInputs.zone.value = q?.zone || "";
+  }
+
+  function selectQuestion(keyOrId) {
+    let q = null;
+    if (keyOrId && typeof keyOrId === "object") {
+      q = keyOrId;
+    } else {
+      q = draftData.questions.find(x => getQuestionKey(x) === keyOrId || x.id === keyOrId) || null;
+    }
+    selectedQuestionRef = q;
+    selectedQuestionKey = q ? getQuestionKey(q) : null;
+    document.querySelectorAll(".list-item").forEach(li => li.classList.toggle("active", li.dataset.key === selectedQuestionKey));
+    fillQuestionForm(q);
+    refreshDatalists(q?.subject);
+    renderQuestionAssets(q);
+  }
+
+  Object.entries(questionInputs).forEach(([key, input]) => {
+    input.addEventListener("change", () => {
+      const q = selectedQuestionRef;
+      if (!q) return;
+      if (key === "year" || key === "marks") {
+        q[key] = input.value ? Number(input.value) : "";
+      } else if (key === "id") {
+        q.id = input.value || q.id;
+        selectedQuestionKey = getQuestionKey(q);
+      } else if (key === "subject") {
+        q[key] = input.value;
+        refreshDatalists(input.value);
+        refreshFilterOptions();
+      } else {
+        q[key] = input.value;
+      }
+      renderQuestions();
+      saveDraftDebounced();
+    });
+  });
+
+  function getAssetOrder(assetId, fallbackIndex) {
+    const asset = draftData.assets.find(a => a.id === assetId);
+    if (!asset) return fallbackIndex;
+    return typeof asset.order === "number" ? asset.order : fallbackIndex;
+  }
+
+  function syncAssetOrders(q) {
+    (q.assetsQuestion || []).forEach((id, idx) => {
+      const a = draftData.assets.find(x => x.id === id);
+      if (a) a.order = idx;
+    });
+    (q.assetsAnswer || []).forEach((id, idx) => {
+      const a = draftData.assets.find(x => x.id === id);
+      if (a) a.order = idx;
+    });
+  }
+
+  function sortIdsByOrder(ids) {
+    return [...(ids || [])]
+      .map((id, idx) => ({ id, idx }))
+      .sort((a, b) => getAssetOrder(a.id, a.idx) - getAssetOrder(b.id, b.idx))
+      .map(x => x.id);
+  }
+
+  function renderQuestionAssets(q) {
+    qaContainer.innerHTML = "";
+    aaContainer.innerHTML = "";
+    if (!q) { qaCount.textContent = "0"; aaCount.textContent = "0"; return; }
+    q.assetsQuestion = sortIdsByOrder(q.assetsQuestion || []);
+    q.assetsAnswer = sortIdsByOrder(q.assetsAnswer || []);
+    syncAssetOrders(q);
+    const normalizePath = (p) => {
+      if (!p) return "";
+      if (p.startsWith("http")) return p;
+      if (p.startsWith("/")) return p;
+      return "/" + p.replace(/^\.?\//, "");
+    };
+    const createDropSlot = (type, index) => {
+      const slot = document.createElement("div");
+      slot.className = "drop-slot";
+      slot.dataset.type = type;
+      slot.dataset.index = index;
+      const ensureId = (e) => {
+        if (!draggingAssetId) {
+          const id = e.dataTransfer?.getData("text/plain");
+          if (id) draggingAssetId = id;
+        }
+      };
+      slot.addEventListener("dragover", (e) => {
+        ensureId(e);
+        if (!draggingAssetId) return;
+        e.preventDefault();
+        setActiveSlot(type, index);
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        setDebug(`over slot type=${type} idx=${index}`);
+      });
+      slot.addEventListener("dragleave", () => slot.classList.remove("active"));
+      slot.addEventListener("drop", (e) => {
+        ensureId(e);
+        if (!draggingAssetId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        clearActiveSlots();
+        handleAssetReorderDrop(q, type, index, draggingAssetId);
+      });
+      return slot;
+    };
+    const makeCard = (assetId, type, idx) => {
+      const a = draftData.assets.find(x => x.id === assetId);
+      if (!a) return null;
+      const card = document.createElement("div");
+      card.className = "asset-card";
+      card.draggable = true;
+      card.dataset.assetId = a.id;
+      card.dataset.type = type;
+      card.dataset.index = idx;
+      const src = normalizePath(a.path);
+      card.innerHTML = `<img src="${src}" alt="${a.file}" loading="lazy" referrerpolicy="no-referrer">
+        <div>
+          <div>${a.file || a.id}</div>
+          <div style="color:var(--muted);">${a.type}</div>
+        </div>
+        <div class="actions">
+          <button class="icon-btn" data-action="remove" title="Remove">✕</button>
+        </div>`;
+      card.addEventListener("dragstart", (e) => {
+        draggingAssetId = a.id;
+        draggingFromType = type;
+        dragOverIndex = null;
+        dragOverType = null;
+        e.dataTransfer.setData("text/plain", a.id);
+        e.dataTransfer.effectAllowed = "move";
+        setDebug(`dragStart id=${a.id} type=${type} idx=${idx}`);
+      });
+      card.addEventListener("dragend", () => {
+        draggingAssetId = null;
+        draggingFromType = null;
+        dragOverIndex = null;
+        dragOverType = null;
+        document.querySelectorAll(".asset-card").forEach(c => c.classList.remove("drag-over"));
+        document.querySelectorAll(".drop-slot.active").forEach(el => el.classList.remove("active"));
+        setDebug("idle");
+      });
+      const imgEl = card.querySelector("img");
+      imgEl.addEventListener("error", () => {
+        imgEl.style.display = "none";
+        card.querySelector("div > div")?.classList.add("muted");
+      });
+      card.querySelectorAll(".icon-btn").forEach(btn => {
+        btn.draggable = false;
+        btn.addEventListener("mousedown", (e) => e.stopPropagation());
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (btn.dataset.action === "remove") {
+            detachAssetFromQuestion(a.id, q.id);
+          }
+        });
+      });
+      card.addEventListener("dragover", (e) => {
+        if (!draggingAssetId) {
+          const id = e.dataTransfer?.getData("text/plain");
+          if (id) draggingAssetId = id;
+        }
+        if (draggingAssetId) {
+          e.preventDefault();
+          const rect = card.getBoundingClientRect();
+          const targetIdx = (e.clientY - rect.top) < rect.height / 2 ? idx : idx + 1;
+          setActiveSlot(type, targetIdx);
+          setDebug(`over card id=${a.id} targetIdx=${targetIdx}`);
+        }
+      });
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!draggingAssetId) {
+          const id = e.dataTransfer?.getData("text/plain");
+          if (id) draggingAssetId = id;
+        }
+        if (!draggingAssetId) return;
+        const rect = card.getBoundingClientRect();
+        const targetIdx = (e.clientY - rect.top) < rect.height / 2 ? idx : idx + 1;
+        setActiveSlot(type, targetIdx);
+        handleAssetReorderDrop(q, type, targetIdx, draggingAssetId);
+        dragOverIndex = null;
+        dragOverType = null;
+      });
+      return card;
+    };
+    const renderColumn = (ids, type, container) => {
+      if (!ids || !ids.length) {
+        container.appendChild(createDropSlot(type, 0));
+        return;
+      }
+      ids.forEach((id, idx) => {
+        container.appendChild(createDropSlot(type, idx));
+        const card = makeCard(id, type, idx);
+        if (card) container.appendChild(card);
+      });
+      container.appendChild(createDropSlot(type, ids.length));
+    };
+    renderColumn(q.assetsQuestion, "question", qaContainer);
+    renderColumn(q.assetsAnswer, "answer", aaContainer);
+    qaCount.textContent = (q.assetsQuestion || []).length;
+    aaCount.textContent = (q.assetsAnswer || []).length;
+  }
+
+  function detachAssetFromQuestion(assetId, qid) {
+    const q = draftData.questions.find(x => x.id === qid);
+    if (!q) return;
+    q.assetsQuestion = (q.assetsQuestion || []).filter(id => id !== assetId);
+    q.assetsAnswer = (q.assetsAnswer || []).filter(id => id !== assetId);
+    syncAssetOrders(q);
+    renderQuestionAssets(q);
+    renderOrphans();
+  }
+
+  function handleAssetReorderDrop(q, targetType, targetIndex, assetIdOverride) {
+    const assetId = assetIdOverride || draggingAssetId;
+    if (!q || !assetId) return;
+    const asset = draftData.assets.find(a => a.id === assetId);
+    if (!asset) return;
+    const fromQuestion = q.assetsQuestion.includes(assetId);
+    const fromAnswer = q.assetsAnswer.includes(assetId);
+    q.assetsQuestion = (q.assetsQuestion || []).filter(id => id !== assetId);
+    q.assetsAnswer = (q.assetsAnswer || []).filter(id => id !== assetId);
+    const key = targetType === "answer" ? "assetsAnswer" : "assetsQuestion";
+    q[key] = q[key] || [];
+    const arr = q[key];
+    const boundedIndex = Math.max(0, Math.min(targetIndex ?? arr.length, arr.length));
+    arr.splice(boundedIndex, 0, assetId);
+    asset.type = targetType;
+    syncAssetOrders(q);
+    clearActiveSlots();
+    renderQuestionAssets(q);
+    renderOrphans();
+    setDebug(`drop id=${assetId} from=${fromQuestion ? "question" : fromAnswer ? "answer" : "orphan"} to=${key} idx=${boundedIndex}`);
+  }
+
+  function dropHandler(type) {
+    return (e) => {
+      e.preventDefault();
+      const q = selectedQuestionRef;
+      const incomingId = draggingAssetId || e.dataTransfer?.getData("text/plain");
+      if (!q || !incomingId) return;
+      const key = type === "answer" ? "assetsAnswer" : "assetsQuestion";
+      const arr = q[key] || [];
+      const targetIdx = (dragOverType === type && typeof dragOverIndex === "number") ? dragOverIndex : arr.length;
+      handleAssetReorderDrop(q, type, targetIdx, incomingId);
+      dragOverIndex = null;
+      dragOverType = null;
+    };
+  }
+
+  [document.getElementById("questionAssetsCol"), document.getElementById("answerAssetsCol")].forEach(col => {
+    col.addEventListener("dragover", (e) => {
+      if (!draggingAssetId) {
+        const id = e.dataTransfer?.getData("text/plain");
+        if (id) draggingAssetId = id;
+      }
+      if (draggingAssetId) {
+        e.preventDefault();
+        const type = col.dataset.type || "";
+        const nearest = nearestSlotFromPointer(col, type, e.clientY);
+        if (nearest) {
+          setActiveSlot(type, nearest.index);
+          setDebug(`over container ${type} -> idx ${nearest.index}`);
+        }
+        col.style.background = "#0f1e39";
+      }
+    });
+    col.addEventListener("dragleave", () => col.style.background = "#0c162c");
+  });
+  document.getElementById("questionAssetsCol").addEventListener("drop", (e) => { dropHandler("question")(e); e.currentTarget.style.background="#0c162c"; });
+  document.getElementById("answerAssetsCol").addEventListener("drop", (e) => { dropHandler("answer")(e); e.currentTarget.style.background="#0c162c"; });
+
+  document.getElementById("questionSearch").addEventListener("input", renderQuestions);
+
+  if (filterToggle) {
+    filterToggle.addEventListener("click", () => {
+      const open = filterDrawer.classList.toggle("open");
+      filterToggle.classList.toggle("active", open);
+      if (open) refreshFilterOptions();
+    });
+  }
+  Object.values(filterInputs).forEach(sel => sel?.addEventListener("change", () => {
+    syncFiltersFromUI();
+    refreshFilterOptions();
+    renderQuestions();
+  }));
+  clearFiltersBtn?.addEventListener("click", () => {
+    Object.values(filterInputs).forEach(sel => sel?.querySelectorAll("option").forEach(o => o.selected = false));
+    Object.values(activeFilters).forEach(set => set.clear());
+    renderQuestions();
+  });
+
+  document.getElementById("addQuestionBtn").addEventListener("click", () => {
+    const id = "q_" + Math.random().toString(36).slice(2, 8);
+    const q = { id, label: id, subject: "Physics", syllabus: "", topic: "", paper: "", year: "", season: "", zone: "", assetsQuestion: [], assetsAnswer: [] };
+    draftData.questions.unshift(q);
+    refreshDatalists(q.subject);
+    refreshFilterOptions();
+    renderQuestions();
+    selectQuestion(q);
+  });
+
+  document.getElementById("deleteQuestionBtn").addEventListener("click", () => {
+    if (!selectedQuestionKey || !selectedQuestionRef) return;
+    const ok = confirm("Delete this question and its attached assets?");
+    if (!ok) return;
+    draftData.questions = draftData.questions.filter(q => getQuestionKey(q) !== selectedQuestionKey);
+    selectedQuestionRef = draftData.questions[0] || null;
+    selectedQuestionKey = selectedQuestionRef ? getQuestionKey(selectedQuestionRef) : null;
+    refreshFilterOptions();
+    renderQuestions();
+    if (selectedQuestionRef) selectQuestion(selectedQuestionRef);
+    else { fillQuestionForm(null); qaContainer.innerHTML = ""; aaContainer.innerHTML = ""; }
+  });
+
+  manageMetadataBtn?.addEventListener("click", () => {
+    refreshDatalists(selectedMetaSubject);
+    renderMetadataLists();
+    metadataModal.classList.add("open");
+  });
+  closeMetadataBtn?.addEventListener("click", () => metadataModal.classList.remove("open"));
+  metadataModal?.addEventListener("click", (e) => { if (e.target === metadataModal) metadataModal.classList.remove("open"); });
+
+  addSubjectBtn?.addEventListener("click", () => {
+    const name = (newSubjectInput.value || "").trim();
+    if (!name) return;
+    ensureMetadataDefaults();
+    if (!draftData.metadata.subjects.includes(name)) draftData.metadata.subjects.push(name);
+    selectedMetaSubject = name;
+    newSubjectInput.value = "";
+    refreshDatalists(name);
+    refreshFilterOptions();
+    renderMetadataLists();
+    renderQuestions();
+    saveDraftDebounced();
+  });
+    addTopicBtn?.addEventListener("click", () => {
+      const topic = (newTopicInput.value || "").trim();
+      if (!topic || !selectedMetaSubject) return;
+      ensureMetadataDefaults();
+      const list = draftData.metadata.topicsBySubject[selectedMetaSubject] || [];
+      if (!list.includes(topic)) list.push(topic);
+      draftData.metadata.topicsBySubject[selectedMetaSubject] = list;
+      newTopicInput.value = "";
+      refreshDatalists(selectedMetaSubject);
+      refreshFilterOptions();
+      renderMetadataLists();
+      renderQuestions();
+      saveDraftDebounced();
+    });
+
+  async function saveDraft() {
+    updateStatus("Saving…");
+    const res = await fetch("/api/draft/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(draftData)
+    });
+    if (res.ok) updateStatus("Draft saved");
+    else {
+      const js = await res.json().catch(() => ({}));
+      updateStatus(js.error || "Save failed");
+    }
+  }
+  document.getElementById("saveDraftBtn").addEventListener("click", saveDraft);
+
+  document.getElementById("previewDraftBtn").addEventListener("click", () => {
+    window.open("/index.html?source=draft", "_blank");
+  });
+
+  document.getElementById("publishBtn").addEventListener("click", async () => {
+    const ok = confirm("Publish draft to live? This replaces questions.json.");
+    if (!ok) return;
+    updateStatus("Publishing…");
+    const res = await fetch("/api/draft/publish", { method: "POST" });
+    if (res.ok) updateStatus("Published to live");
+    else {
+      const js = await res.json().catch(() => ({}));
+      updateStatus(js.error || "Publish failed");
+    }
+  });
+
+  // PDF handling
+  async function uploadPdf(file) {
+    const fd = new FormData();
+    fd.append("pdf", file);
+    const res = await fetch("/api/upload/pdf", { method: "POST", body: fd });
+    if (!res.ok) throw new Error("Upload failed");
+    return await res.json();
+  }
+
+  async function renderPage(num) {
+    if (!pdfDoc) return;
+    pdfStatus.textContent = `Rendering page ${num}/${pdfDoc.numPages}`;
+    const page = await pdfDoc.getPage(num);
+    const viewport = page.getViewport({ scale: PDF_RENDER_SCALE });
+    const ctx = pdfCanvas.getContext("2d");
+    pdfCanvas.width = viewport.width;
+    pdfCanvas.height = viewport.height;
+    pdfCanvas.style.width = "100%";
+    pdfCanvas.style.height = "auto";
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    pdfStatus.textContent = `Page ${num}/${pdfDoc.numPages}`;
+    clearSelectionBox();
+  }
+
+  document.getElementById("pdfFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    pdfStatus.textContent = "Uploading PDF…";
+    const info = await uploadPdf(file);
+    currentPdfUpload = info;
+    currentPdfLabel.textContent = info.filename;
+    const loadingTask = pdfjsLib.getDocument(info.url);
+    pdfDoc = await loadingTask.promise;
+    pdfPageNum = 1;
+    pageInput.max = pdfDoc.numPages;
+    pageInput.value = 1;
+    renderPage(pdfPageNum);
+  });
+
+  document.getElementById("prevPage").addEventListener("click", () => {
+    if (!pdfDoc || pdfPageNum <= 1) return;
+    pdfPageNum--;
+    pageInput.value = pdfPageNum;
+    renderPage(pdfPageNum);
+  });
+  document.getElementById("nextPage").addEventListener("click", () => {
+    if (!pdfDoc || pdfPageNum >= pdfDoc.numPages) return;
+    pdfPageNum++;
+    pageInput.value = pdfPageNum;
+    renderPage(pdfPageNum);
+  });
+  pageInput.addEventListener("change", () => {
+    const v = Number(pageInput.value);
+    if (!pdfDoc) return;
+    if (v >=1 && v <= pdfDoc.numPages) {
+      pdfPageNum = v;
+      renderPage(pdfPageNum);
+    }
+  });
+
+  function clearSelectionBox() {
+    selection.style.display = "none";
+    selectionStart = null;
+    selectionBox = null;
+    selectionBoxCanvas = null;
+    cropInfo.textContent = "Draw to crop";
+  }
+  document.getElementById("clearSelection").addEventListener("click", clearSelectionBox);
+
+  pdfCanvas.addEventListener("mousedown", (e) => {
+    const rect = pdfCanvas.getBoundingClientRect();
+    selectionStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const scaleX = pdfCanvas.width / rect.width;
+    const scaleY = pdfCanvas.height / rect.height;
+    selectionBoxCanvas = { scaleX, scaleY, x: selectionStart.x * scaleX, y: selectionStart.y * scaleY, w: 0, h: 0 };
+  });
+  pdfCanvas.addEventListener("mousemove", (e) => {
+    if (!selectionStart) return;
+    const rect = pdfCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const sx = Math.min(selectionStart.x, x);
+    const sy = Math.min(selectionStart.y, y);
+    const w = Math.abs(x - selectionStart.x);
+    const h = Math.abs(y - selectionStart.y);
+    selectionBox = { x: sx, y: sy, w, h };
+    if (selectionBoxCanvas) {
+      selectionBoxCanvas.x = sx * selectionBoxCanvas.scaleX;
+      selectionBoxCanvas.y = sy * selectionBoxCanvas.scaleY;
+      selectionBoxCanvas.w = w * selectionBoxCanvas.scaleX;
+      selectionBoxCanvas.h = h * selectionBoxCanvas.scaleY;
+    }
+    selection.style.display = "block";
+    selection.style.left = sx + "px";
+    selection.style.top = sy + "px";
+    selection.style.width = w + "px";
+    selection.style.height = h + "px";
+    const dispW = selectionBoxCanvas ? selectionBoxCanvas.w : w;
+    const dispH = selectionBoxCanvas ? selectionBoxCanvas.h : h;
+    cropInfo.textContent = `Crop ${Math.round(dispW)}x${Math.round(dispH)}`;
+  });
+  pdfCanvas.addEventListener("mouseup", () => {
+    if (selectionBoxCanvas) {
+      cropInfo.textContent = `Ready to save (${Math.round(selectionBoxCanvas.w)}x${Math.round(selectionBoxCanvas.h)})`;
+    } else if (selectionBox) {
+      cropInfo.textContent = `Ready to save (${Math.round(selectionBox.w)}x${Math.round(selectionBox.h)})`;
+    }
+    selectionStart = null;
+  });
+
+  async function saveCrop() {
+    if (!selectionBox || !selectionBoxCanvas || !pdfDoc) { alert("Draw a crop area first."); return; }
+    const page = await pdfDoc.getPage(pdfPageNum);
+    const viewportHigh = page.getViewport({ scale: PDF_CROP_SCALE });
+    const hiCanvas = document.createElement("canvas");
+    hiCanvas.width = viewportHigh.width;
+    hiCanvas.height = viewportHigh.height;
+    const hiCtx = hiCanvas.getContext("2d");
+    await page.render({ canvasContext: hiCtx, viewport: viewportHigh }).promise;
+
+    // Map selection (based on current pdfCanvas pixels) to high-res render
+    const ratioX = viewportHigh.width / pdfCanvas.width;
+    const ratioY = viewportHigh.height / pdfCanvas.height;
+    const sx = selectionBoxCanvas.x * ratioX;
+    const sy = selectionBoxCanvas.y * ratioY;
+    const sw = selectionBoxCanvas.w * ratioX;
+    const sh = selectionBoxCanvas.h * ratioY;
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = sw;
+    outCanvas.height = sh;
+    const outCtx = outCanvas.getContext("2d");
+    outCtx.drawImage(hiCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    const blob = await new Promise(res => outCanvas.toBlob(res, "image/png"));
+    const fd = new FormData();
+    fd.append("file", blob, "crop.png");
+    fd.append("type", document.getElementById("cropType").value);
+    fd.append("sourcePdfId", currentPdfUpload?.id || "");
+    fd.append("page", pdfPageNum);
+    fd.append("bbox", JSON.stringify({
+      x: sx,
+      y: sy,
+      w: sw,
+      h: sh,
+      viewportWidth: viewportHigh.width,
+      viewportHeight: viewportHigh.height,
+      scaleX: ratioX,
+      scaleY: ratioY
+    }));
+    pdfStatus.textContent = "Uploading crop…";
+    const res = await fetch("/api/upload/crop", { method: "POST", body: fd });
+    if (!res.ok) { alert("Upload failed"); return; }
+    const js = await res.json();
+    const assetId = js.id || "asset_" + Math.random().toString(36).slice(2,6);
+    const asset = {
+      id: assetId,
+      type: js.type || "question",
+      path: js.url || js.filename,
+      file: js.filename || assetId + ".png",
+      text: "",
+      sourcePdfId: js.sourcePdfId || currentPdfUpload?.id || null,
+      page: js.page || pdfPageNum,
+      bbox: js.bbox || { x, y, w, h },
+      order: draftData.assets.length + 1
+    };
+    draftData.assets.push(asset);
+    const attachMode = document.getElementById("attachMode").value;
+    if (attachMode === "attach" && selectedQuestionRef) {
+      if (asset.type === "answer") selectedQuestionRef.assetsAnswer.push(asset.id);
+      else selectedQuestionRef.assetsQuestion.push(asset.id);
+      renderQuestionAssets(selectedQuestionRef);
+    }
+    renderOrphans();
+    pdfStatus.textContent = "Crop saved";
+    clearSelectionBox();
+  }
+  document.getElementById("saveCrop").addEventListener("click", saveCrop);
+
+  ensureAuth().then((ok) => { if (ok) loadDraft(); });
+  if (!pdfDoc) pdfStatus.textContent = "Upload a PDF to start";
+</script>
+<div id="dragDebug">idle</div>
+</body>
+</html>

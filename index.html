@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IB QV</title>
+  <link rel="icon" type="image/png" href="Logo.png">
+  <style>
+    :root {
+      --bg: #e4ebfa;
+      --bg-accent: #f8fbff;
+      --fg: #0f172a;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --border: #d1d5db;
+      --panel-shadow: 0 18px 40px rgba(15,23,42,0.14);
+      --radius-lg: 18px;
+      --radius-sm: 10px;
+      --transition-fast: 180ms ease;
+      --transition-slow: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 10% 20%, #fefefe 0%, var(--bg) 55%, #dbe4ff 100%);
+      color: var(--fg);
+      min-height: 100vh;
+    }
+    body.locked .app {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(242,247,255,0.95));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    /* TOP BAR */
+
+    .topbar {
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      font-size: 13px;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.35);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+    .topbar-logo img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar-section {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .topbar-label {
+      opacity: 0.8;
+    }
+    .topbar-value {
+      font-weight: 600;
+    }
+    .topbar-subject-select {
+      position: relative;
+    }
+    .topbar-subject-btn {
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+    .topbar-subject-btn:hover {
+      background: rgba(249,250,251,0.18);
+      transform: translateY(-1px);
+    }
+    .topbar-favorites {
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+    .topbar-favorites.active {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.6);
+    }
+    .topbar-subject-menu {
+      position: absolute;
+      z-index: 20;
+      top: 100%;
+      left: 0;
+      background: #111827;
+      border-radius: 8px;
+      margin-top: 4px;
+      padding: 4px 0;
+      box-shadow: var(--panel-shadow);
+      min-width: 220px;
+      display: none;
+      animation: dropdown var(--transition-slow) forwards;
+    }
+    .topbar-subject-menu.open {
+      display: block;
+    }
+    .topbar-subject-option {
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .topbar-subject-option:hover {
+      background: rgba(249,250,251,0.08);
+    }
+    .pill {
+      background: rgba(255,255,255,0.16);
+      color: #e5f2ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-left: auto;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+
+    /* FILTER ROW */
+
+    .filter-bar-wrapper {
+      background: transparent;
+      padding: 20px 32px 10px;
+      border-bottom: 1px solid rgba(209,213,219,0.5);
+    }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .filter-multi {
+      position: relative;
+    }
+    .filter-btn {
+      width: 100%;
+      background: var(--bg-accent);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(209,213,219,0.8);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      box-shadow: var(--panel-shadow);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+    }
+    .filter-btn-top {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: left;
+    }
+    .filter-btn-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+    .filter-btn-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .filter-btn-icon {
+      font-size: 14px;
+      color: #9ca3af;
+      transition: transform var(--transition-fast);
+    }
+    .filter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 45px rgba(37,99,235,0.18);
+      border-color: rgba(37,99,235,0.3);
+    }
+    .filter-btn:hover .filter-btn-icon {
+      transform: rotate(180deg);
+    }
+    .filter-dropdown {
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 260px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--panel-shadow);
+      padding: 12px 14px;
+      display: none;
+      animation: dropdown var(--transition-slow) forwards;
+    }
+    .filter-dropdown.open {
+      display: block;
+    }
+    .filter-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--fg);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition-fast);
+    }
+    .filter-checkbox input {
+      width: 14px;
+      height: 14px;
+    }
+    .filter-checkbox:hover {
+      background: rgba(37,99,235,0.08);
+    }
+    .filter-dropdown hr {
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      margin: 4px 0 6px;
+    }
+    .filter-dropdown-header {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    .filter-search-input-wrapper,
+    .filter-search-btn-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .filter-search-input-wrapper {
+      align-items: stretch;
+    }
+    .filter-search-input {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(209,213,219,0.9);
+      padding: 0 16px;
+      height: 46px;
+      font-size: 14px;
+      background: #fff;
+      box-shadow: inset 0 1px 2px rgba(15,23,42,0.05);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .filter-search-input:focus {
+      outline: none;
+      border-color: rgba(37,99,235,0.5);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
+    }
+    .filter-search-btn-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .filter-search-btn {
+      width: 90px;
+      height: 48px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #f9fafb;
+      font-size: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 25px 45px rgba(15,23,42,0.2);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .filter-search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 35px 55px rgba(124,58,237,0.35);
+    }
+    .packet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 6px 32px 0;
+    }
+    .packet-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #4b5563;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(209,213,219,0.7);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .packet-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #f9fafb;
+      cursor: pointer;
+      font-size: 13px;
+      box-shadow: 0 18px 35px rgba(37,99,235,0.3);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .packet-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 28px 45px rgba(124,58,237,0.35);
+    }
+    .packet-note {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .question-list-item .select-col {
+      display: inline-flex;
+      align-items: center;
+      padding-right: 8px;
+    }
+    .question-select {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* MAIN LAYOUT */
+
+    .main {
+      flex: 1;
+      display: flex;
+      padding: 20px 32px 40px;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .left-panel {
+      width: 320px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: var(--panel-shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 120px);
+    }
+    .left-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid rgba(226,232,240,0.9);
+      background: linear-gradient(135deg, rgba(241,245,249,0.9), rgba(226,232,240,0.9));
+    }
+    .toolbar-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(203,213,225,0.8);
+      background: #fff;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .toolbar-icon:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px rgba(15,23,42,0.15);
+    }
+    .left-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(37,99,235,0.1);
+    }
+    .question-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #f8fbff;
+      scroll-behavior: smooth;
+      border-bottom: 1px solid rgba(229,231,235,0.8);
+    }
+    .question-list::-webkit-scrollbar {
+      width: 6px;
+      height: 0;
+    }
+    .question-list::-webkit-scrollbar-thumb {
+      background: rgba(100,116,139,0.4);
+      border-radius: 999px;
+    }
+    .question-list-item {
+      padding: 14px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(229,231,235,0.8);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+      transition: transform var(--transition-fast), background var(--transition-fast);
+    }
+    .question-list-item::before {
+      content: "";
+      position: absolute;
+      inset: 6px 10px;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+      background: linear-gradient(120deg, rgba(37,99,235,0.08), rgba(14,165,233,0.08));
+      transition: opacity var(--transition-fast);
+    }
+    .question-list-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+      z-index: 1;
+    }
+    .question-list-item:hover::before {
+      opacity: 1;
+    }
+    .question-list-item:hover {
+      transform: translateX(3px);
+    }
+    .question-list-item.active {
+      background: rgba(37,99,235,0.12);
+      color: var(--fg);
+      transform: translateX(4px);
+    }
+    .question-list-item .fav {
+      font-size: 13px;
+      opacity: 0.6;
+      position: relative;
+      z-index: 1;
+      transition: transform var(--transition-fast), color var(--transition-fast);
+    }
+    .question-list-item:hover .fav {
+      transform: scale(1.15);
+      color: #94a3b8;
+    }
+    .question-list-item .fav.active {
+      color: #f87171;
+      opacity: 1;
+    }
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.92);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+    }
+    .auth-card {
+      background: #0b1222;
+      border-radius: 16px;
+      padding: 30px;
+      width: min(320px, 90vw);
+      box-shadow: 0 40px 90px rgba(0,0,0,0.45);
+      color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-card h2 {
+      margin: 0;
+      font-size: 20px;
+      text-align: center;
+    }
+    .auth-card input {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(15,23,42,0.4);
+      color: #f8fafc;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .auth-card button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      box-shadow: 0 20px 40px rgba(37,99,235,0.35);
+      transition: transform var(--transition-fast);
+    }
+    .auth-card button:hover {
+      transform: translateY(-2px);
+    }
+    .auth-error {
+      color: #f87171;
+      font-size: 13px;
+      min-height: 16px;
+      text-align: center;
+    }
+
+    .right-panel {
+      flex: 1;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--panel-shadow);
+      overflow: hidden;
+    }
+    .right-header {
+      padding: 18px 24px 12px;
+      border-bottom: 1px solid rgba(226,232,240,0.9);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .right-header-topic {
+      font-weight: 600;
+      font-size: 18px;
+    }
+    .right-header-topic-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-right: 4px;
+    }
+    .qa-tabs {
+      display: inline-flex;
+      gap: 12px;
+      font-size: 13px;
+      margin-top: 4px;
+      background: rgba(37,99,235,0.1);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .qa-tab {
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .qa-tab.active {
+      font-weight: 600;
+      border-bottom: none;
+      background: #fff;
+      box-shadow: 0 6px 14px rgba(37,99,235,0.25);
+      color: var(--primary);
+    }
+    .right-body {
+      flex: 1;
+      background: var(--bg-accent);
+      padding: 24px;
+      overflow-y: auto;
+      animation: fadeIn var(--transition-slow);
+    }
+    .right-body img {
+      width: 100%;
+      max-width: 100%;
+      display: block;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      background: #f3f4f6;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.15);
+      transition: transform var(--transition-slow), box-shadow var(--transition-slow);
+      cursor: zoom-in;
+    }
+    .right-body img:hover {
+      transform: translateY(-3px) scale(1.005);
+      box-shadow: 0 25px 60px rgba(15,23,42,0.25);
+    }
+    body.modal-open {
+      overflow: hidden;
+    }
+    .image-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,11,25,0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      z-index: 100;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .image-modal.open {
+      display: flex;
+      animation: fadeIn var(--transition-slow);
+    }
+    .image-modal-inner {
+      max-width: min(95vw, 1200px);
+      max-height: 90vh;
+      width: 100%;
+      border-radius: 18px;
+      background: #0f172a;
+      padding: 20px;
+      box-shadow: 0 50px 80px rgba(0,0,0,0.45);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .image-modal-inner img {
+      width: 100%;
+      max-height: calc(90vh - 140px);
+      object-fit: contain;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+      cursor: zoom-out;
+    }
+    .image-modal-caption {
+      color: #cbd5f5;
+      font-size: 13px;
+      width: 100%;
+      text-align: left;
+    }
+    .image-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: none;
+      background: rgba(15,23,42,0.6);
+      color: #f8fafc;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+    .image-modal-close:hover {
+      background: rgba(37,99,235,0.8);
+      transform: translateY(-1px);
+    }
+
+    @keyframes dropdown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .note {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      margin-right: 4px;
+    }
+    .badge-syllabus-old {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .badge-syllabus-new {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge-answer {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .badge-question {
+      background: #dcfce7;
+      color: #15803d;
+    }
+  </style>
+</head>
+<body class="locked">
+<div class="auth-overlay" id="authOverlay">
+  <form class="auth-card" id="authForm">
+    <h2>Secure Access</h2>
+    <input type="text" id="authUser" placeholder="Login" autocomplete="username">
+    <input type="password" id="authPass" placeholder="Password" autocomplete="current-password">
+    <div class="auth-error" id="authError"></div>
+    <button type="submit">Unlock</button>
+  </form>
+</div>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">
+        <img src="Logo.png" alt="Logo">
+      </div>
+      <div class="topbar-section">
+        <span class="topbar-label">Curriculum:</span>
+        <span class="topbar-value">IB DIPLOMA</span>
+      </div>
+        <div class="topbar-section">
+          <span class="topbar-label">Subject:</span>
+          <div class="topbar-subject-select">
+            <button id="subjectBtn" class="topbar-subject-btn">
+              <span id="subjectBtnLabel">Physics</span>
+              <span>▾</span>
+            </button>
+            <div id="subjectMenu" class="topbar-subject-menu">
+              <div class="topbar-subject-option" data-subject="Physics">
+                Physics
+              </div>
+              <div class="topbar-subject-option" data-subject="Physics (First Assessment 2025)">
+                Physics (First Assessment 2025)
+              </div>
+              <div class="topbar-subject-option" data-subject="Math AA">
+                Math AA
+              </div>
+              <div class="topbar-subject-option" data-subject="Economics">
+                Economics
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-section">
+          <span class="topbar-label">Level:</span>
+          <span class="topbar-value">All</span>
+        </div>
+        <div class="topbar-favorites" id="favoritesBtn">
+          <span>Favorites</span>
+          <span id="favoritesCount">0</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="filter-search-input-wrapper">
+          <input id="searchText" type="text" class="filter-search-input" placeholder="Search question metadata...">
+        </div>
+        <div class="pill">Chapterized Till : May 2025</div>
+      </div>
+    </div>
+
+  <div class="filter-bar-wrapper">
+    <div class="filter-bar">
+      <div class="filter-multi" data-filter="topic">
+        <button class="filter-btn" type="button">
+          <div class="filter-btn-top">Topic(s):</div>
+          <div class="filter-btn-bottom">
+            <span class="filter-btn-value" data-label>Select Topic</span>
+            <span class="filter-btn-icon">▾</span>
+          </div>
+        </button>
+        <div class="filter-dropdown">
+          <div class="filter-dropdown-header">Topic(s)</div>
+          <div id="topicOptions"></div>
+        </div>
+      </div>
+
+      <div class="filter-multi" data-filter="paper">
+        <button class="filter-btn" type="button">
+          <div class="filter-btn-top">Paper(s):</div>
+          <div class="filter-btn-bottom">
+            <span class="filter-btn-value" data-label>Select Paper</span>
+            <span class="filter-btn-icon">▾</span>
+          </div>
+        </button>
+        <div class="filter-dropdown">
+          <div class="filter-dropdown-header">Paper(s)</div>
+          <div id="paperOptions"></div>
+        </div>
+      </div>
+
+      <div class="filter-multi" data-filter="year">
+        <button class="filter-btn" type="button">
+          <div class="filter-btn-top">Year(s):</div>
+          <div class="filter-btn-bottom">
+            <span class="filter-btn-value" data-label>Select Year</span>
+            <span class="filter-btn-icon">▾</span>
+          </div>
+        </button>
+        <div class="filter-dropdown">
+          <div class="filter-dropdown-header">Year(s)</div>
+          <div id="yearOptions"></div>
+        </div>
+      </div>
+
+      <div class="filter-multi" data-filter="season">
+        <button class="filter-btn" type="button">
+          <div class="filter-btn-top">Season(s):</div>
+          <div class="filter-btn-bottom">
+            <span class="filter-btn-value" data-label>Select Season</span>
+            <span class="filter-btn-icon">▾</span>
+          </div>
+        </button>
+        <div class="filter-dropdown">
+          <div class="filter-dropdown-header">Season(s)</div>
+          <div id="seasonOptions"></div>
+        </div>
+      </div>
+
+      <div class="filter-multi" data-filter="zone">
+        <button class="filter-btn" type="button">
+          <div class="filter-btn-top">Zone(s):</div>
+          <div class="filter-btn-bottom">
+            <span class="filter-btn-value" data-label>Select Zone</span>
+            <span class="filter-btn-icon">▾</span>
+          </div>
+        </button>
+        <div class="filter-dropdown">
+          <div class="filter-dropdown-header">Zone(s)</div>
+          <div id="zoneOptions"></div>
+        </div>
+      </div>
+      <div class="filter-search-btn-wrapper">
+        <button id="searchBtn" class="filter-search-btn" type="button">🔍</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="packet-bar">
+    <span class="packet-note">Select questions on the left, then build a printable packet:</span>
+    <label class="packet-toggle">
+      <input type="checkbox" id="includeAnswersChk" checked>
+      <span>Include answers</span>
+    </label>
+    <button id="packetBtn" class="packet-btn" type="button">PDF (0)</button>
+  </div>
+
+  <div class="main">
+    <div class="left-panel">
+      <div class="left-toolbar">
+        <div class="toolbar-icon" id="sortAscBtn" title="Asc">↑</div>
+        <div class="toolbar-icon" id="sortDescBtn" title="Desc">↓</div>
+        <div class="toolbar-icon" id="shuffleBtn" title="Random">⤮</div>
+        <div class="left-count" id="leftCount">0</div>
+      </div>
+      <div class="question-list" id="questionList"></div>
+    </div>
+
+    <div class="right-panel">
+      <div class="right-header">
+        <div>
+          <span class="right-header-topic-label">Topic(s):</span>
+          <span class="right-header-topic" id="currentTopic">—</span>
+        </div>
+        <div class="qa-tabs">
+          <div class="qa-tab active" data-tab="question" id="tabQuestion">Question</div>
+          <div class="qa-tab" data-tab="answer" id="tabAnswer">Answer</div>
+        </div>
+      </div>
+      <div class="right-body" id="rightBody">
+        <p class="note">Use the filters and press the blue search button to list questions, then select one from the left.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="image-modal" id="imageModal">
+  <div class="image-modal-inner" role="dialog" aria-modal="true">
+    <button class="image-modal-close" id="imageModalClose" aria-label="Close enlarged image">&times;</button>
+    <img id="imageModalImg" alt="">
+    <p class="image-modal-caption" id="imageModalCaption"></p>
+  </div>
+</div>
+
+<script>
+  let allQuestions = [];
+  let allGroups = [];
+  let filteredGroups = [];
+  let currentSubject = "Physics";
+  let currentTab = "question";
+  let sortMode = "asc";
+  let activeGroupKey = null;
+  let preferredTab = "question";
+  let selectedKeys = new Set();
+  let includeAnswersInPacket = true;
+  const favoriteKeys = new Set(JSON.parse(localStorage.getItem("qbank_favorites") || "[]"));
+  let showFavoritesOnly = false;
+  const SUBJECT_META = {
+    "Physics": { subject: "Physics", syllabus: "Old 2015–2024" },
+    "Physics (First Assessment 2025)": { subject: "Physics", syllabus: "New 2025" },
+    "Math AA": { subject: "Math AA", syllabus: null },
+    "Economics": { subject: "Economics", syllabus: "Economics" }
+  };
+  let SUBJECT_META_DYNAMIC = { ...SUBJECT_META };
+  const SUBJECT_PAPER_NO_ANSWERS = {
+    Physics: new Set(["P1","P1A"]),
+    "Math AA": new Set(),
+    Economics: new Set()
+  };
+  const EMPTY_SET = new Set();
+  const MAX_IMAGES_PER_TAB = 6;
+  const tabQuestionEl = document.getElementById("tabQuestion");
+  const tabAnswerEl = document.getElementById("tabAnswer");
+  const imageModal = document.getElementById("imageModal");
+  const imageModalImg = document.getElementById("imageModalImg");
+  const imageModalCaption = document.getElementById("imageModalCaption");
+  const imageModalClose = document.getElementById("imageModalClose");
+  const searchInput = document.getElementById("searchText");
+  const searchBtn = document.getElementById("searchBtn");
+  const packetBtn = document.getElementById("packetBtn");
+  const includeAnswersChk = document.getElementById("includeAnswersChk");
+  const authOverlay = document.getElementById("authOverlay");
+  const authForm = document.getElementById("authForm");
+  const authUserInput = document.getElementById("authUser");
+  const authPassInput = document.getElementById("authPass");
+  const authError = document.getElementById("authError");
+  const AUTH_USER = "ACCESS01";
+  const AUTH_HASH = "bc89daf7c541865f56a1ddf469bff056fe5b54af093e0c5e5bfca2b99334411c";
+  const AUTH_KEY = "qbank_auth_hash";
+  const favoritesBtn = document.getElementById("favoritesBtn");
+  const favoritesCountEl = document.getElementById("favoritesCount");
+  const urlForPath = (p) => encodeURI(p || "");
+  const subjectMenu = document.getElementById("subjectMenu");
+  const subjectBtnLabel = document.getElementById("subjectBtnLabel");
+
+  function setUnlocked() {
+    document.body.classList.remove("locked");
+    if (authOverlay) authOverlay.style.display = "none";
+    localStorage.setItem(AUTH_KEY, AUTH_HASH);
+  }
+
+  async function hashString(str) {
+    const data = new TextEncoder().encode(str);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  async function validateCredentials(user, pass) {
+    if (user !== AUTH_USER) return false;
+    const hash = await hashString(pass);
+    return hash === AUTH_HASH;
+  }
+
+  if (localStorage.getItem(AUTH_KEY) === AUTH_HASH) {
+    setUnlocked();
+  }
+
+  if (authForm) {
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = authUserInput.value.trim();
+      const pass = authPassInput.value;
+      const ok = await validateCredentials(user, pass);
+      if (ok) {
+        setUnlocked();
+      } else if (authError) {
+        authError.textContent = "Invalid credentials";
+      }
+    });
+    [authUserInput, authPassInput].forEach(input => {
+      if (input) {
+        input.addEventListener("input", () => {
+          if (authError) authError.textContent = "";
+        });
+      }
+    });
+  }
+
+  updateFavoritesUI();
+  if (favoritesBtn) {
+    favoritesBtn.addEventListener("click", () => {
+      showFavoritesOnly = !showFavoritesOnly;
+      updateFavoritesUI();
+      applyFilters();
+    });
+  }
+
+  function getSubjectConfig(subjectLabel) {
+    return SUBJECT_META_DYNAMIC[subjectLabel] || { subject: subjectLabel, syllabus: null };
+  }
+
+  function deriveSubjectsFromData(raw) {
+    const set = new Set();
+    Object.keys(SUBJECT_META).forEach(s => set.add(s));
+    if (raw?.metadata?.subjects && Array.isArray(raw.metadata.subjects)) {
+      raw.metadata.subjects.forEach(s => set.add(s));
+    }
+    if (Array.isArray(raw?.questions)) {
+      raw.questions.forEach(q => { if (q.subject) set.add(q.subject); });
+    } else if (Array.isArray(raw)) {
+      raw.forEach(r => { if (r.subject) set.add(r.subject); });
+    }
+    return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }
+
+  function rebuildSubjectMenu(subjects) {
+    if (!subjectMenu) return;
+    subjectMenu.innerHTML = "";
+    subjects.forEach(sub => {
+      const div = document.createElement("div");
+      div.className = "topbar-subject-option";
+      div.dataset.subject = sub;
+      div.textContent = sub;
+      div.addEventListener("click", () => {
+        currentSubject = sub;
+        if (subjectBtnLabel) subjectBtnLabel.textContent = currentSubject;
+        subjectMenu.classList.remove("open");
+        buildFilterOptions();
+        applyFilters();
+      });
+      subjectMenu.appendChild(div);
+    });
+    if (subjectBtnLabel) subjectBtnLabel.textContent = currentSubject;
+  }
+
+  function inferSubject(item) {
+    if (!item) return "Physics";
+    if (item.subject) return item.subject;
+    if (typeof item.path === "string") {
+      const p = item.path.toLowerCase().trimStart();
+      if (p.startsWith("math aa/")) return "Math AA";
+      if (p.startsWith("economics/")) return "Economics";
+    }
+    return "Physics";
+  }
+
+  function matchesSubjectFilters(item, config) {
+    if (!item || !config) return false;
+    const itemSubject = inferSubject(item);
+    if (config.subject && itemSubject !== config.subject) return false;
+    if (config.syllabus && item.syllabus !== config.syllabus) return false;
+    return true;
+  }
+
+  function closeAllDropdowns() {
+    document.querySelectorAll(".filter-dropdown").forEach(dd => dd.classList.remove("open"));
+    document.getElementById("subjectMenu").classList.remove("open");
+  }
+
+  document.addEventListener("click", (e) => {
+    const isFilterBtn = e.target.closest(".filter-multi");
+    const isSubject = e.target.closest(".topbar-subject-select");
+    if (!isFilterBtn && !isSubject) {
+      closeAllDropdowns();
+    }
+  });
+
+  // SUBJECT DROPDOWN
+  const subjectBtn = document.getElementById("subjectBtn");
+  subjectBtn.addEventListener("click", () => {
+    const open = subjectMenu.classList.toggle("open");
+    if (open) document.querySelectorAll(".filter-dropdown").forEach(dd => dd.classList.remove("open"));
+  });
+
+  // FILTER MULTISELECT SETUP
+  document.querySelectorAll(".filter-multi").forEach(wrapper => {
+    const btn = wrapper.querySelector(".filter-btn");
+    const dropdown = wrapper.querySelector(".filter-dropdown");
+    btn.addEventListener("click", () => {
+      const open = !dropdown.classList.contains("open");
+      closeAllDropdowns();
+      if (open) dropdown.classList.add("open");
+    });
+  });
+
+  function createCheckbox(labelText, value, groupName) {
+    const lbl = document.createElement("label");
+    lbl.className = "filter-checkbox";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = value;
+    input.dataset.group = groupName;
+    lbl.appendChild(input);
+    const span = document.createElement("span");
+    span.textContent = labelText;
+    lbl.appendChild(span);
+    return lbl;
+  }
+
+  function getCheckedValues(groupName) {
+    return Array.from(document.querySelectorAll(`input[type="checkbox"][data-group="${groupName}"]:checked`))
+      .map(i => i.value);
+  }
+
+  function updateFilterLabels() {
+    [
+      ["topic","topicOptions","Topic"],
+      ["paper","paperOptions","Paper"],
+      ["year","yearOptions","Year"],
+      ["season","seasonOptions","Season"],
+      ["zone","zoneOptions","Zone"]
+    ].forEach(([filterKey, optionsId, labelName]) => {
+      const values = getCheckedValues(filterKey);
+      const btn = document.querySelector(`.filter-multi[data-filter="${filterKey}"] .filter-btn [data-label]`);
+      if (!values.length) {
+        btn.textContent = `Select ${labelName}`;
+      } else if (values.length === 1) {
+        btn.textContent = document.querySelector(`#${optionsId} input[value="${values[0]}"]`).nextSibling.textContent.trim();
+      } else {
+        btn.textContent = `${values.length} Selected`;
+      }
+    });
+  }
+
+  function buildFilterOptions() {
+    const subjectCfg = getSubjectConfig(currentSubject);
+    const subset = allQuestions.filter(q => matchesSubjectFilters(q, subjectCfg));
+
+    const sortTopics = (list) => {
+      return [...list].sort((a, b) => {
+        const parseNum = (t) => {
+          const m = (t || "").match(/ch\s*([0-9]+)/i);
+          return m ? Number(m[1]) : null;
+        };
+        const na = parseNum(a);
+        const nb = parseNum(b);
+        if (na !== null && nb !== null && na !== nb) return na - nb; // asc by number
+        return (a || "").localeCompare(b || "", undefined, { numeric: true });
+      });
+    };
+
+    const topics  = sortTopics(Array.from(new Set(subset.map(q => q.topic))));
+    const years   = Array.from(new Set(subset.map(q => q.year))).sort((a,b)=>a-b);
+    const papers  = Array.from(new Set(subset.map(q => q.paper))).sort();
+    const seasons = Array.from(new Set(subset.map(q => q.season))).sort();
+    const zones   = Array.from(new Set(subset.map(q => q.zone))).sort();
+
+    const topicOptions = document.getElementById("topicOptions");
+    const paperOptions = document.getElementById("paperOptions");
+    const yearOptions  = document.getElementById("yearOptions");
+    const seasonOptions= document.getElementById("seasonOptions");
+    const zoneOptions  = document.getElementById("zoneOptions");
+
+    topicOptions.innerHTML = "";
+    paperOptions.innerHTML = "";
+    yearOptions.innerHTML  = "";
+    seasonOptions.innerHTML= "";
+    zoneOptions.innerHTML  = "";
+
+    topics.forEach(t => topicOptions.appendChild(createCheckbox(t, t, "topic")));
+    papers.forEach(p => paperOptions.appendChild(createCheckbox(p, p, "paper")));
+    years.forEach(y => yearOptions.appendChild(createCheckbox(String(y), String(y), "year")));
+    seasons.forEach(s => seasonOptions.appendChild(createCheckbox(s, s, "season")));
+    zones.forEach(z => zoneOptions.appendChild(createCheckbox(z, z, "zone")));
+
+    document.querySelectorAll('.filter-dropdown input[type="checkbox"]').forEach(inp => {
+      inp.addEventListener("change", updateFilterLabels);
+    });
+
+    updateFilterLabels();
+  }
+
+  // GROUPING
+
+  function sortAssetsByOrder(list) {
+    return [...list].sort((a, b) => {
+      const oa = typeof a.order === "number" ? a.order : 0;
+      const ob = typeof b.order === "number" ? b.order : 0;
+      if (oa !== ob) return oa - ob;
+      return (a.file || "").localeCompare(b.file || "", undefined, { numeric: true });
+    });
+  }
+
+  function buildGroups() {
+    const map = new Map();
+
+    for (const q of allQuestions) {
+      // group key: make q & a images for same question live together.
+      let baseId = parsedBaseIdFromFile(q.file, q.baseId || q.id || "");
+      baseId = baseId.replace(/_[0-9]+$/, ""); // strip trailing _page if any
+      baseId = baseId.replace(/_q_/, "_qa_").replace(/_a_/, "_qa_");
+      baseId = baseId.replace(/-q-?/, "_qa_").replace(/-a-?/, "_qa_");
+      const subject = inferSubject(q);
+
+      const key = [
+        subject,
+        q.syllabus,
+        q.year,
+        q.paper,
+        q.topic,
+        q.season,
+        q.zone,
+        baseId
+      ].join("|");
+
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          subject,
+          syllabus: q.syllabus,
+          year: q.year,
+          paper: q.paper,
+          topic: q.topic,
+          season: q.season,
+          zone: q.zone,
+          baseId,
+          questionImgs: [],
+          answerImgs: []
+        });
+      }
+      const group = map.get(key);
+      if (q.isAnswer) group.answerImgs.push(q);
+      else group.questionImgs.push(q);
+    }
+
+    allGroups = Array.from(map.values()).map(g => ({
+      ...g,
+      questionImgs: sortAssetsByOrder(g.questionImgs),
+      answerImgs: sortAssetsByOrder(g.answerImgs)
+    }));
+  }
+
+  function labelForGroup(g) {
+    // Try to extract CH code and Q number
+    const topicCode = (g.topic || "Topic").split(" ")[0]; // CH1, CH2...
+    let qNum = "";
+    const anyQ = g.questionImgs[0] || g.answerImgs[0];
+    if (anyQ) {
+      const m = anyQ.id.match(/_([0-9]+)_\d+$/);
+      if (m) qNum = "Q" + m[1];
+    }
+    const cleanSubject = (g.subject || "Sub").replace(/[^A-Za-z]/g, "");
+    const prefixRaw = cleanSubject ? cleanSubject.slice(0, 3) : "Sub";
+    const prefix = prefixRaw.charAt(0).toUpperCase() + prefixRaw.slice(1).toLowerCase();
+    return `${prefix}${g.year}/${g.paper}_${topicCode}_${g.season}_${g.zone}${qNum ? "_" + qNum : ""}`;
+  }
+
+  function parsedBaseIdFromFile(file, fallback) {
+    const s = (file || "").toLowerCase().replace("section-b", "sectionb");
+    const m = s.match(
+      /physics[_-]?paper[_-]*?(\d)(?:[_-]*tz(\d))?(?:[_-]*(hl|sl))?(?:[_-]*sectionb)?.*?(?:markscheme|ms|q)[_-]*?(\d+)/
+    );
+    if (m) {
+      const [ , paper, zone, level, qnum ] = m;
+      const zonePart = zone ? `tz${zone}` : "tz0";
+      const lvl = level || "x";
+      return `p${paper}_${zonePart}_${lvl}_q${qnum}`;
+    }
+    if (fallback) return fallback.toLowerCase();
+    return s.split(".")[0];
+  }
+
+  function groupMatchesSearch(g, query) {
+    if (!query) return true;
+    const label = labelForGroup(g);
+    const imgFiles = [...g.questionImgs, ...g.answerImgs]
+      .map(rec => `${rec.file || ""} ${(rec.text || "" )}`)
+      .join(" ");
+    const haystack = [
+      label,
+      g.subject,
+      g.syllabus,
+      g.topic,
+      g.paper,
+      g.year,
+      g.season,
+      g.zone,
+      imgFiles
+    ].join(" ").toLowerCase();
+    return haystack.includes(query);
+  }
+
+  // FILTER + RENDER
+
+  function applyFilters() {
+    const subjectCfg = getSubjectConfig(currentSubject);
+    const topicVals  = getCheckedValues("topic");
+    const yearVals   = getCheckedValues("year");
+    const paperVals  = getCheckedValues("paper");
+    const seasonVals = getCheckedValues("season");
+    const zoneVals   = getCheckedValues("zone");
+    const query = (searchInput?.value || "").trim().toLowerCase();
+
+    filteredGroups = allGroups.filter(g => {
+      const respectFilters = !showFavoritesOnly;
+      if (respectFilters && !matchesSubjectFilters(g, subjectCfg)) return false;
+      if (respectFilters && topicVals.length  && !topicVals.includes(g.topic)) return false;
+      if (respectFilters && yearVals.length   && !yearVals.includes(String(g.year))) return false;
+      if (respectFilters && paperVals.length  && !paperVals.includes(g.paper)) return false;
+      if (respectFilters && seasonVals.length && !seasonVals.includes(g.season)) return false;
+      if (respectFilters && zoneVals.length   && !zoneVals.includes(g.zone)) return false;
+      if (showFavoritesOnly && !favoriteKeys.has(g.key)) return false;
+      if (!groupMatchesSearch(g, query)) return false;
+      return true;
+    });
+
+    sortGroups();
+    renderLeftList();
+    if (filteredGroups.length) {
+      const keyToSelect =
+        activeGroupKey && filteredGroups.some(g => g.key === activeGroupKey)
+          ? activeGroupKey
+          : filteredGroups[0].key;
+      selectGroup(keyToSelect);
+    } else {
+      activeGroupKey = null;
+      showEmptyRightPanel();
+    }
+  }
+
+  function sortGroups() {
+    filteredGroups.sort((a, b) => {
+      const k1 = `${a.subject || ""}-${a.year}-${a.paper}-${a.topic}-${a.baseId}`;
+      const k2 = `${b.subject || ""}-${b.year}-${b.paper}-${b.topic}-${b.baseId}`;
+      if (sortMode === "asc") return k1.localeCompare(k2, undefined, {numeric: true});
+      return k2.localeCompare(k1, undefined, {numeric: true});
+    });
+  }
+
+  function renderLeftList() {
+    const list = document.getElementById("questionList");
+    const count = document.getElementById("leftCount");
+    list.textContent = "";
+    count.textContent = filteredGroups.length;
+
+    filteredGroups.forEach(g => {
+      const li = document.createElement("div");
+      li.className = "question-list-item";
+      if (g.key === activeGroupKey) li.classList.add("active");
+      li.dataset.key = g.key;
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = labelForGroup(g);
+      li.appendChild(labelSpan);
+      const selectCol = document.createElement("span");
+      selectCol.className = "select-col";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "question-select";
+      checkbox.checked = selectedKeys.has(g.key);
+      checkbox.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSelection(g.key);
+        checkbox.checked = selectedKeys.has(g.key);
+      });
+      selectCol.appendChild(checkbox);
+      li.appendChild(selectCol);
+      const fav = document.createElement("span");
+      fav.className = "fav" + (favoriteKeys.has(g.key) ? " active" : "");
+      fav.textContent = "♡";
+      fav.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFavorite(g.key);
+        fav.classList.toggle("active", favoriteKeys.has(g.key));
+      });
+      li.appendChild(fav);
+      li.addEventListener("click", () => selectGroup(g.key));
+      list.appendChild(li);
+    });
+    if (filteredGroups.length) {
+      const hasActive = filteredGroups.some(g => g.key === activeGroupKey);
+      if (!hasActive) {
+        selectGroup(filteredGroups[0].key);
+      }
+    }
+  }
+
+  function updateAnswerTabForGroup(group) {
+    const restrictions = SUBJECT_PAPER_NO_ANSWERS[group.subject] || EMPTY_SET;
+    const hideAnswerTab = restrictions.has(group.paper);
+    if (hideAnswerTab) {
+      tabAnswerEl.style.display = "none";
+      if (currentTab !== "question") currentTab = "question";
+      tabQuestionEl.classList.add("active");
+      tabAnswerEl.classList.remove("active");
+    } else {
+      tabAnswerEl.style.display = "";
+      currentTab = preferredTab;
+      if (currentTab === "answer") {
+        tabAnswerEl.classList.add("active");
+        tabQuestionEl.classList.remove("active");
+      } else {
+        currentTab = "question";
+        tabQuestionEl.classList.add("active");
+        tabAnswerEl.classList.remove("active");
+      }
+    }
+  }
+
+  function toggleSelection(key) {
+    if (selectedKeys.has(key)) selectedKeys.delete(key);
+    else selectedKeys.add(key);
+    updatePacketButton();
+  }
+
+  function saveFavorites() {
+    localStorage.setItem("qbank_favorites", JSON.stringify([...favoriteKeys]));
+  }
+
+  function toggleFavorite(key) {
+    if (favoriteKeys.has(key)) favoriteKeys.delete(key);
+    else favoriteKeys.add(key);
+    saveFavorites();
+    updateFavoritesUI();
+    renderLeftList();
+  }
+
+  function updateFavoritesUI() {
+    if (favoritesCountEl) favoritesCountEl.textContent = favoriteKeys.size;
+    if (favoritesBtn) favoritesBtn.classList.toggle("active", showFavoritesOnly);
+  }
+
+
+  function updatePacketButton() {
+    if (!packetBtn) return;
+    packetBtn.textContent = `PDF (${selectedKeys.size})`;
+  }
+
+  function selectGroup(key) {
+    const group = filteredGroups.find(g => g.key === key);
+    if (!group) return;
+
+    activeGroupKey = key;
+
+    document.querySelectorAll(".question-list-item").forEach(li => {
+      li.classList.toggle("active", li.dataset.key === key);
+    });
+
+    document.getElementById("currentTopic").textContent = group.topic;
+
+    updateAnswerTabForGroup(group);
+    renderRightGroup(group);
+  }
+
+  function showEmptyRightPanel() {
+    const body = document.getElementById("rightBody");
+    body.innerHTML = `<p class="note">No questions match these filters.</p>`;
+    document.getElementById("currentTopic").textContent = "—";
+    tabAnswerEl.style.display = "";
+    currentTab = "question";
+    tabQuestionEl.classList.add("active");
+    tabAnswerEl.classList.remove("active");
+  }
+
+  function openImageModal(src, captionText) {
+    if (!imageModal || !imageModalImg) return;
+    imageModalImg.src = src;
+    imageModalImg.alt = captionText || "";
+    if (imageModalCaption) imageModalCaption.textContent = captionText || "";
+    imageModal.classList.add("open");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeImageModal() {
+    if (!imageModal || !imageModalImg) return;
+    imageModal.classList.remove("open");
+    document.body.classList.remove("modal-open");
+    imageModalImg.src = "";
+  }
+
+  if (imageModalClose) {
+    imageModalClose.addEventListener("click", closeImageModal);
+  }
+  if (imageModal) {
+    imageModal.addEventListener("click", (e) => {
+      if (e.target === imageModal) closeImageModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && imageModal && imageModal.classList.contains("open")) {
+      closeImageModal();
+    }
+  });
+
+  function openPacketPreview() {
+    if (!selectedKeys.size) {
+      alert("Select at least one question to build a PDF.");
+      return;
+    }
+
+    const sortImgs = arr => [...arr].sort((a, b) => {
+      const oa = typeof a.order === "number" ? a.order : 0;
+      const ob = typeof b.order === "number" ? b.order : 0;
+      if (oa !== ob) return oa - ob;
+      return (a.file || "").localeCompare(b.file || "", undefined, {numeric: true});
+    });
+    const firstKey = selectedKeys.values().next().value;
+    const referenceGroup = allGroups.find(g => g.key === firstKey);
+    const packetSubjectLabel = referenceGroup?.subject || "IB";
+
+    const htmlParts = [];
+    htmlParts.push(`
+      <html>
+      <head>
+        <title>${packetSubjectLabel} Packet</title>
+        <style>
+          :root {
+            --img-scale: 1;
+            --margin-top: 20mm;
+            --margin-right: 15mm;
+            --margin-bottom: 20mm;
+            --margin-left: 15mm;
+            --font-size: 14px;
+            --line-height: 1.35;
+          }
+          @page { margin: var(--margin-top) var(--margin-right) var(--margin-bottom) var(--margin-left); }
+          body { font-family: "Inter", system-ui, sans-serif; margin: 0; padding: 20px; background: #f8fafc; color: #0f172a; font-size: var(--font-size); line-height: var(--line-height); }
+          .controls {
+            position: sticky; top: 0; background: #fff; padding: 12px 10px;
+            border: 1px solid #e5e7eb; border-radius: 12px; display: flex; flex-wrap: wrap;
+            align-items: center; gap: 12px; box-shadow: 0 12px 24px rgba(15,23,42,0.08); z-index: 10;
+          }
+          .controls label { font-size: 12px; color: #475569; display: inline-flex; align-items: center; gap: 6px; }
+          .controls input[type="range"] { width: 140px; }
+          .controls select, .controls input[type="number"] { font-size: 12px; padding: 4px 6px; }
+          .controls button { border: none; padding: 8px 12px; border-radius: 10px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: 0 10px 20px rgba(37,99,235,0.25); }
+          .item { margin: 24px 0 32px; page-break-inside: avoid; }
+          .paged .item { page-break-after: always; }
+          .meta { font-size: 12px; color: #475569; margin: 6px 0; }
+          h3 { margin: 0 0 4px; }
+          img { max-width: calc(100% * var(--img-scale)); display: block; margin: 10px 0; border-radius: 8px; }
+          .answer { border: 1px solid rgba(16,185,129,0.35); }
+          .hidden-answer { display: none; }
+          .header-footer { display: flex; justify-content: space-between; font-size: 11px; color: #475569; margin-bottom: 8px; }
+          .footer { margin-top: 12px; }
+          .overlay-mode .answer-img { opacity: 0.35; mix-blend-mode: multiply; }
+          .marks { font-size: 12px; color: #334155; margin-left: 6px; }
+          @media print {
+            .controls { display: none !important; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="controls">
+          <label><input type="checkbox" id="toggleAnswers" ${includeAnswersInPacket ? "checked" : ""}> Show answers inline</label>
+          <label>Answers:
+            <select id="answerMode">
+              <option value="inline" ${includeAnswersInPacket ? "selected" : ""}>Inline</option>
+              <option value="after">After each question</option>
+              <option value="end">All at end</option>
+              <option value="hide">Hide</option>
+            </select>
+          </label>
+          <label>Scale <input type="range" id="scaleRange" min="0.6" max="1.4" step="0.05" value="1"></label>
+          <label>Font
+            <select id="fontSizeSel">
+              <option value="12px">12</option>
+              <option value="14px" selected>14</option>
+              <option value="16px">16</option>
+              <option value="18px">18</option>
+            </select>
+          </label>
+          <label>Style
+            <select id="stylePreset">
+              <option value="ib">IB Style</option>
+              <option value="cambridge">Cambridge Style</option>
+              <option value="minimal">Minimal</option>
+              <option value="compact">Compact</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="pageBreaks"> Page break per question</label>
+          <label><input type="checkbox" id="breakLong"> Break if height &gt;</label>
+          <input type="number" id="breakLongPx" value="1200" min="400" max="4000" step="50" style="width:70px">
+          <label><input type="checkbox" id="groupShort"> Group short questions (height &lt;)</label>
+          <input type="number" id="groupHeight" value="900" min="200" max="3000" step="50" style="width:80px">
+          <label>Margins (mm):
+            <input type="number" id="marginTop" value="20" min="5" max="40" step="1" style="width:55px">
+            <input type="number" id="marginRight" value="15" min="5" max="40" step="1" style="width:55px">
+            <input type="number" id="marginBottom" value="20" min="5" max="40" step="1" style="width:55px">
+            <input type="number" id="marginLeft" value="15" min="5" max="40" step="1" style="width:55px">
+          </label>
+          <label>Header <input type="text" id="headerText" placeholder="Subject | Paper | Date" style="width:140px"></label>
+          <label>Footer <input type="text" id="footerText" placeholder="Page / Student / School" style="width:140px"></label>
+          <label><input type="checkbox" id="marksToggle"> Show marks (if found)</label>
+          <label><input type="checkbox" id="overlayToggle"> Answer overlay mode</label>
+          <button id="printBtn">Print / Save PDF</button>
+        </div>
+    `);
+
+    Array.from(selectedKeys).forEach(key => {
+      const group = allGroups.find(g => g.key === key);
+      if (!group) return;
+      const qImgs = sortImgs(group.questionImgs).map(rec => ({...rec, isAnswer: false}));
+      const aImgs = sortImgs(group.answerImgs).map(rec => ({...rec, isAnswer: true}));
+      const imgs = includeAnswersInPacket ? [...qImgs, ...aImgs] : qImgs;
+      const label = labelForGroup(group);
+      const metaParts = [group.subject];
+      if (group.syllabus && group.syllabus !== group.subject) metaParts.push(group.syllabus);
+      metaParts.push(`Paper ${group.paper}`, `Year ${group.year}`, group.season, `Zone ${group.zone}`);
+      const meta = metaParts.filter(Boolean).join(" • ");
+      const marks = (() => {
+        const match = (group.questionImgs[0]?.file || "").match(/([0-9]+)\s*m/);
+        if (match) return match[1];
+        return "";
+      })();
+      const marksHtml = marks ? `<span class="marks">(${marks} marks)</span>` : "";
+      const imgHtmlInline = imgs.map(rec =>
+        `<img src="${urlForPath(rec.path)}" alt="${rec.file}" class="${rec.isAnswer ? "answer answer-img" : "question-img"}">`
+      ).join("");
+
+      const qHtml = qImgs.map(rec => `<img src="${urlForPath(rec.path)}" alt="${rec.file}" class="question-img">`).join("");
+      const aHtml = aImgs.map(rec => `<img src="${urlForPath(rec.path)}" alt="${rec.file}" class="answer answer-img">`).join("");
+
+      htmlParts.push(`
+        <div class="item" data-key="${key}">
+          <div class="header-footer header">${document.getElementById("headerText")?.value || ""}</div>
+          <h3>${label} ${marksHtml}</h3>
+          <div class="meta">${meta}</div>
+          <div class="block inline-answers">${imgHtmlInline}</div>
+          <div class="block per-question-answers" style="display:none;">
+            <div class="q-block">${qHtml}</div>
+            <div class="a-block">${aHtml}</div>
+          </div>
+          <div class="header-footer footer">${document.getElementById("footerText")?.value || ""}</div>
+        </div>
+      `);
+    });
+
+    htmlParts.push(`
+      <script>
+        const answersToggle = document.getElementById("toggleAnswers");
+        const scaleRange = document.getElementById("scaleRange");
+        const pageBreaks = document.getElementById("pageBreaks");
+        const printBtn = document.getElementById("printBtn");
+        const answerMode = document.getElementById("answerMode");
+        const fontSizeSel = document.getElementById("fontSizeSel");
+        const stylePreset = document.getElementById("stylePreset");
+        const breakLong = document.getElementById("breakLong");
+        const breakLongPx = document.getElementById("breakLongPx");
+        const groupHeight = document.getElementById("groupHeight");
+        const groupShort = document.getElementById("groupShort");
+        const marginTop = document.getElementById("marginTop");
+        const marginRight = document.getElementById("marginRight");
+        const marginBottom = document.getElementById("marginBottom");
+        const marginLeft = document.getElementById("marginLeft");
+        const headerText = document.getElementById("headerText");
+        const footerText = document.getElementById("footerText");
+        const marksToggle = document.getElementById("marksToggle");
+        const overlayToggle = document.getElementById("overlayToggle");
+
+        function applyAnswers() {
+          const mode = answerMode.value;
+          document.querySelectorAll(".inline-answers").forEach(el => el.style.display = mode === "inline" ? "" : "none");
+          document.querySelectorAll(".per-question-answers").forEach(el => el.style.display = mode === "after" ? "" : "none");
+          document.querySelectorAll(".answer").forEach(img => img.classList.toggle("hidden-answer", mode === "hide" || mode === "end"));
+          document.getElementById("answers-end")?.setAttribute("data-mode", mode);
+        }
+        function applyScale() {
+          document.documentElement.style.setProperty("--img-scale", scaleRange.value);
+        }
+        function applyBreaks() {
+          document.body.classList.toggle("paged", pageBreaks.checked);
+        }
+        function applyStylePreset() {
+          const preset = stylePreset.value;
+          const map = {
+            ib: { font: "14px", lh: 1.35, mt: 20, mr: 15, mb: 20, ml: 15 },
+            cambridge: { font: "13px", lh: 1.3, mt: 18, mr: 12, mb: 18, ml: 12 },
+            minimal: { font: "14px", lh: 1.4, mt: 15, mr: 12, mb: 15, ml: 12 },
+            compact: { font: "12px", lh: 1.2, mt: 10, mr: 8, mb: 10, ml: 8 }
+          };
+          const cfg = map[preset];
+          if (!cfg) return;
+          fontSizeSel.value = cfg.font;
+          marginTop.value = cfg.mt;
+          marginRight.value = cfg.mr;
+          marginBottom.value = cfg.mb;
+          marginLeft.value = cfg.ml;
+          document.documentElement.style.setProperty("--font-size", cfg.font);
+          document.documentElement.style.setProperty("--line-height", cfg.lh);
+          document.documentElement.style.setProperty("--margin-top", cfg.mt + "mm");
+          document.documentElement.style.setProperty("--margin-right", cfg.mr + "mm");
+          document.documentElement.style.setProperty("--margin-bottom", cfg.mb + "mm");
+          document.documentElement.style.setProperty("--margin-left", cfg.ml + "mm");
+        }
+        function applyFont() {
+          document.documentElement.style.setProperty("--font-size", fontSizeSel.value);
+        }
+        function applyMargins() {
+          document.documentElement.style.setProperty("--margin-top", marginTop.value + "mm");
+          document.documentElement.style.setProperty("--margin-right", marginRight.value + "mm");
+          document.documentElement.style.setProperty("--margin-bottom", marginBottom.value + "mm");
+          document.documentElement.style.setProperty("--margin-left", marginLeft.value + "mm");
+        }
+        function applyHeadersFooters() {
+          const headerVal = headerText.value || "";
+          const footerVal = footerText.value || "";
+          document.querySelectorAll(".header").forEach(h => h.textContent = headerVal);
+          document.querySelectorAll(".footer").forEach(f => f.textContent = footerVal);
+        }
+        function applyMarks() {
+          const show = marksToggle.checked;
+          document.querySelectorAll(".marks").forEach(m => m.style.display = show ? "" : "none");
+        }
+        function applyOverlay() {
+          document.body.classList.toggle("overlay-mode", overlayToggle.checked);
+        }
+        function applyLongBreaks() {
+          const enable = breakLong.checked;
+          const limit = parseInt(breakLongPx.value, 10) || 0;
+          document.querySelectorAll(".item").forEach(item => {
+            item.style.pageBreakAfter = "";
+            if (enable) {
+              if (item.scrollHeight > limit) item.style.pageBreakAfter = "always";
+            }
+          });
+        }
+        function applyGrouping() {
+          if (!groupShort.checked) {
+            document.querySelectorAll(".item").forEach(i => i.style.pageBreakBefore = "");
+            return;
+          }
+          const maxH = parseInt(groupHeight.value, 10) || 0;
+          let acc = 0;
+          document.querySelectorAll(".item").forEach((item, idx) => {
+            const h = item.scrollHeight;
+            if (idx === 0) { item.style.pageBreakBefore = ""; acc = h; return; }
+            if (acc + h > maxH) { item.style.pageBreakBefore = "always"; acc = h; }
+            else { item.style.pageBreakBefore = ""; acc += h; }
+          });
+        }
+
+        answersToggle.addEventListener("change", applyAnswers);
+        answerMode.addEventListener("change", applyAnswers);
+        scaleRange.addEventListener("input", applyScale);
+        pageBreaks.addEventListener("change", applyBreaks);
+        stylePreset.addEventListener("change", applyStylePreset);
+        fontSizeSel.addEventListener("change", applyFont);
+        marginTop.addEventListener("input", applyMargins);
+        marginRight.addEventListener("input", applyMargins);
+        marginBottom.addEventListener("input", applyMargins);
+        marginLeft.addEventListener("input", applyMargins);
+        headerText.addEventListener("input", applyHeadersFooters);
+        footerText.addEventListener("input", applyHeadersFooters);
+        marksToggle.addEventListener("change", applyMarks);
+        overlayToggle.addEventListener("change", applyOverlay);
+        breakLong.addEventListener("change", () => { applyLongBreaks(); applyGrouping(); });
+        breakLongPx.addEventListener("input", () => { applyLongBreaks(); applyGrouping(); });
+        groupShort.addEventListener("change", applyGrouping);
+        groupHeight.addEventListener("input", applyGrouping);
+        printBtn.addEventListener("click", () => window.print());
+        applyAnswers();
+        applyScale();
+        applyBreaks();
+        applyStylePreset();
+        applyMargins();
+        applyHeadersFooters();
+        applyMarks();
+        applyOverlay();
+        applyLongBreaks();
+        applyGrouping();
+      </` + `script>
+      </body></html>
+    `);
+
+    const win = window.open("", "_blank");
+    if (!win) {
+      alert("Popup blocked. Please allow popups for this site to generate the PDF.");
+      return;
+    }
+    win.document.write(htmlParts.join(""));
+    win.document.close();
+  }
+
+  function renderRightGroup(group) {
+    const body = document.getElementById("rightBody");
+    body.innerHTML = "";
+
+    const imgs = sortAssetsByOrder(currentTab === "question" ? group.questionImgs : group.answerImgs);
+
+    if (!imgs.length) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = currentTab === "question"
+        ? "No question images found for this item."
+        : "No answer / markscheme images for this item.";
+      body.appendChild(p);
+      return;
+    }
+
+    const metaP = document.createElement("p");
+    metaP.className = "note";
+    const badgeIsNew = group.syllabus === "New 2025" || group.subject === "Math AA";
+    const badgeLabel = group.subject === "Math AA" ? "Math AA" : (group.syllabus || group.subject || "Syllabus");
+    const subjectPrefix = group.subject ? `${group.subject} • ` : "";
+    metaP.innerHTML =
+      `<span class="badge ${badgeIsNew ? "badge-syllabus-new" : "badge-syllabus-old"}">${badgeLabel}</span>` +
+      `<span class="badge badge-question">Question</span>` +
+      `<span>${subjectPrefix}Paper <strong>${group.paper}</strong> • Year <strong>${group.year}</strong> • ${group.season} • Zone ${group.zone}</span>`;
+    body.appendChild(metaP);
+
+    imgs.slice(0, MAX_IMAGES_PER_TAB).forEach(rec => {
+      const img = document.createElement("img");
+      img.src = urlForPath(rec.path);
+      img.alt = rec.file;
+      img.loading = "lazy";
+      img.addEventListener("click", () => openImageModal(urlForPath(rec.path), rec.file));
+      body.appendChild(img);
+    });
+
+    if (imgs.length > MAX_IMAGES_PER_TAB) {
+      const more = document.createElement("p");
+      more.className = "note";
+      more.textContent = `+ ${imgs.length - MAX_IMAGES_PER_TAB} more image(s) not shown (limit per tab).`;
+      body.appendChild(more);
+    }
+  }
+
+  // TAB SWITCH
+
+  tabQuestionEl.addEventListener("click", () => {
+    preferredTab = "question";
+    currentTab = "question";
+    tabQuestionEl.classList.add("active");
+    tabAnswerEl.classList.remove("active");
+    if (filteredGroups.length) {
+      const keyToSelect =
+        activeGroupKey && filteredGroups.some(g => g.key === activeGroupKey)
+          ? activeGroupKey
+          : filteredGroups[0].key;
+      selectGroup(keyToSelect);
+    } else {
+      showEmptyRightPanel();
+    }
+  });
+  tabAnswerEl.addEventListener("click", () => {
+    if (tabAnswerEl.style.display === "none") return;
+    preferredTab = "answer";
+    currentTab = "answer";
+    tabAnswerEl.classList.add("active");
+    tabQuestionEl.classList.remove("active");
+    if (filteredGroups.length) {
+      const keyToSelect =
+        activeGroupKey && filteredGroups.some(g => g.key === activeGroupKey)
+          ? activeGroupKey
+          : filteredGroups[0].key;
+      selectGroup(keyToSelect);
+    } else {
+      showEmptyRightPanel();
+    }
+  });
+
+  // TOOLBAR BUTTONS
+  document.getElementById("sortAscBtn").addEventListener("click", () => {
+    sortMode = "asc";
+    sortGroups();
+    renderLeftList();
+    if (filteredGroups.length) selectGroup(filteredGroups[0].key);
+  });
+  document.getElementById("sortDescBtn").addEventListener("click", () => {
+    sortMode = "desc";
+    sortGroups();
+    renderLeftList();
+    if (filteredGroups.length) selectGroup(filteredGroups[0].key);
+  });
+  document.getElementById("shuffleBtn").addEventListener("click", () => {
+    for (let i = filteredGroups.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [filteredGroups[i], filteredGroups[j]] = [filteredGroups[j], filteredGroups[i]];
+    }
+    renderLeftList();
+    if (filteredGroups.length) selectGroup(filteredGroups[0].key);
+  });
+
+  if (searchBtn) {
+    searchBtn.addEventListener("click", () => {
+      closeAllDropdowns();
+      applyFilters();
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        closeAllDropdowns();
+        applyFilters();
+      }
+    });
+  }
+  if (includeAnswersChk) {
+    includeAnswersChk.checked = includeAnswersInPacket;
+    includeAnswersChk.addEventListener("change", () => {
+      includeAnswersInPacket = includeAnswersChk.checked;
+    });
+  }
+  if (packetBtn) {
+    updatePacketButton();
+    packetBtn.addEventListener("click", openPacketPreview);
+  }
+
+  function flattenDataset(data) {
+    if (Array.isArray(data)) {
+      return data.map((rec, idx) => ({ ...rec, order: rec.order ?? idx }));
+    }
+    if (data && Array.isArray(data.questions) && Array.isArray(data.assets)) {
+      const out = [];
+      const assetMap = new Map(data.assets.map((a, idx) => [a.id, { ...a, order: typeof a.order === "number" ? a.order : idx }]));
+      for (const q of data.questions) {
+        const meta = {
+          subject: q.subject,
+          syllabus: q.syllabus,
+          topic: q.topic,
+          paper: q.paper,
+          year: q.year,
+          season: q.season,
+          zone: q.zone,
+          text: q.text
+        };
+        const pushAsset = (id, isAnswer, idxInBucket) => {
+          const a = assetMap.get(id);
+          if (!a) return;
+          const orderVal = typeof a.order === "number" ? a.order : idxInBucket;
+          out.push({
+            path: a.path,
+            file: a.file || a.id,
+            id: a.id,
+            baseId: q.id,
+            isAnswer,
+            subject: meta.subject,
+            syllabus: meta.syllabus,
+            topic: meta.topic,
+            paper: meta.paper,
+            year: meta.year,
+            season: meta.season,
+            zone: meta.zone,
+            text: a.text || meta.text || "",
+            order: orderVal
+          });
+        };
+        (q.assetsQuestion || []).forEach((id, idx) => pushAsset(id, false, idx));
+        (q.assetsAnswer || []).forEach((id, idx) => pushAsset(id, true, idx + 1000));
+      }
+      return out;
+    }
+    return [];
+  }
+
+  async function fetchDataWithFallback(urls) {
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) continue;
+        return await res.json();
+      } catch (e) {
+        continue;
+      }
+    }
+    throw new Error("Unable to load data");
+  }
+
+  async function init() {
+    const showLoadError = (msg) => {
+      console.error(msg);
+      const body = document.getElementById("rightBody");
+      if (body) body.innerHTML = `<p class="note" style="color:#b91c1c;">${msg}</p>`;
+      const list = document.getElementById("questionList");
+      if (list) list.innerHTML = `<div class="note" style="padding:12px;">${msg}</div>`;
+      const countEl = document.getElementById("leftCount");
+      if (countEl) countEl.textContent = "0";
+    };
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const source = params.get("source") === "draft" ? "draft" : "live";
+      const urls = source === "draft"
+        ? ["/api/draft", "data/draft.json"]
+        : ["/api/live", "questions.json"];
+      const raw = await fetchDataWithFallback(urls);
+      const subjects = deriveSubjectsFromData(raw);
+      SUBJECT_META_DYNAMIC = { ...SUBJECT_META };
+      subjects.forEach(s => { if (!SUBJECT_META_DYNAMIC[s]) SUBJECT_META_DYNAMIC[s] = { subject: s, syllabus: null }; });
+      if (subjects.length) currentSubject = subjects[0];
+      rebuildSubjectMenu(subjects);
+      const assetCount = Array.isArray(raw) ? raw.length : Array.isArray(raw.assets) ? raw.assets.length : 0;
+      allQuestions = flattenDataset(raw);
+      if (!allQuestions.length) {
+        showLoadError(`No data loaded from ${source}.`);
+        return;
+      }
+      buildGroups();
+      console.log(`[data] source=${source} questions=${allQuestions.length} assets=${assetCount} groups=${allGroups.length}`);
+      buildFilterOptions();
+      applyFilters();
+    } catch (e) {
+      console.error(e);
+      const reason = e?.message ? ` (${e.message})` : "";
+      showLoadError(`Error loading data${reason}. Make sure the server is running and draft is accessible.`);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
